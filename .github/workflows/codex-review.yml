@@ -14,6 +14,6 @@ permissions:
 
 jobs:
   codex:
-    uses: mark1russell7/template/.github/workflows/reusable-codex-review.yml@ce0baf9859132e5052ebf1f92e8116d51fdc5968 # main
+    uses: mark1russell7/template/.github/workflows/reusable-codex-review.yml@1d60ab4ed3b492a14d933067a2dcf243c2ac11dd # main
     secrets:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
