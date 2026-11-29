@@ -1,0 +1,316 @@
+# The public API of @mark1russell7/backup
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+BLOB_ID: build/ids.d.ts#BLOB_ID
+BLOB_PREFIX: build/blobs.d.ts#BLOB_PREFIX
+BackupError: build/errors.d.ts#BackupError
+type BackupErrorCode: build/errors.d.ts#BackupErrorCode
+type BlobCheck: build/blobs.d.ts#BlobCheck
+type BlobCodec: build/blobs.d.ts#BlobCodec
+type BlobStore: build/blobs.d.ts#BlobStore
+type ByteStore: build/bytes.d.ts#ByteStore
+type ChunkRef: build/chunks.d.ts#ChunkRef
+DEFAULT_CHUNK_BYTES: build/chunks.d.ts#DEFAULT_CHUNK_BYTES
+FOLDER_TEMP: build/folder.d.ts#FOLDER_TEMP
+type FileEntry: build/manifest.d.ts#FileEntry
+MANIFEST_FORMAT: build/manifest.d.ts#MANIFEST_FORMAT
+type Manifest: build/manifest.d.ts#Manifest
+type PutResult: build/chunks.d.ts#PutResult
+REF_PREFIX: build/blobs.d.ts#REF_PREFIX
+type RefStore: build/blobs.d.ts#RefStore
+type ReplicateOptions: build/verify.d.ts#ReplicateOptions
+type ReplicateResult: build/verify.d.ts#ReplicateResult
+type RestoreOptions: build/snapshot.d.ts#RestoreOptions
+SEAL_MAGIC: build/seal.d.ts#SEAL_MAGIC
+SEAL_NONCE_BYTES: build/seal.d.ts#SEAL_NONCE_BYTES
+SEAL_SECRET_BYTES: build/seal.d.ts#SEAL_SECRET_BYTES
+SEAL_TAG_BYTES: build/seal.d.ts#SEAL_TAG_BYTES
+SNAPSHOT_PREFIX: build/manifest.d.ts#SNAPSHOT_PREFIX
+type SnapshotOptions: build/snapshot.d.ts#SnapshotOptions
+type SnapshotResult: build/snapshot.d.ts#SnapshotResult
+type StoredBytes: build/chunks.d.ts#StoredBytes
+type VerifyOptions: build/verify.d.ts#VerifyOptions
+type VerifyProblem: build/verify.d.ts#VerifyProblem
+type VerifyResult: build/verify.d.ts#VerifyResult
+assertBlobId: build/ids.d.ts#assertBlobId
+assertStoreKey: build/bytes.d.ts#assertStoreKey
+blobIdOf: build/ids.d.ts#blobIdOf
+blobStore: build/blobs.d.ts#blobStore
+chunkIds: build/manifest.d.ts#chunkIds
+fixedChunks: build/chunks.d.ts#fixedChunks
+folderBytes: build/folder.d.ts#folderBytes
+isBlobId: build/ids.d.ts#isBlobId
+isEntryPath: build/manifest.d.ts#isEntryPath
+isSourceLabel: build/manifest.d.ts#isSourceLabel
+isStoreKey: build/bytes.d.ts#isStoreKey
+listSnapshots: build/manifest.d.ts#listSnapshots
+manifestBytes: build/manifest.d.ts#manifestBytes
+memoryBytes: build/bytes.d.ts#memoryBytes
+parseManifest: build/manifest.d.ts#parseManifest
+plainCodec: build/blobs.d.ts#plainCodec
+putChunks: build/chunks.d.ts#putChunks
+readChunks: build/chunks.d.ts#readChunks
+readManifest: build/manifest.d.ts#readManifest
+replicate: build/verify.d.ts#replicate
+restoreFiles: build/snapshot.d.ts#restoreFiles
+sealCodec: build/seal.d.ts#sealCodec
+snapshotFolder: build/snapshot.d.ts#snapshotFolder
+snapshotName: build/manifest.d.ts#snapshotName
+verifyManifest: build/verify.d.ts#verifyManifest
+
+## Declarations
+
+### build/blobs.d.ts#BLOB_PREFIX
+export declare const BLOB_PREFIX = "blobs/";
+
+### build/blobs.d.ts#BlobCheck
+export type BlobCheck = "ok" | "missing" | "bad";
+
+### build/blobs.d.ts#BlobCodec
+export interface BlobCodec {
+  readonly kind: string;
+  name(id: string): Promise<string>;
+  encode(bytes: Uint8Array, key: string): Promise<Uint8Array>;
+  decode(bytes: Uint8Array, key: string): Promise<Uint8Array>;
+}
+
+### build/blobs.d.ts#BlobStore
+export interface BlobStore {
+  readonly label: string;
+  has(id: string): Promise<boolean>;
+  get(id: string): Promise<Uint8Array | undefined>;
+  put(bytes: Uint8Array): Promise<{
+    readonly id: string;
+    readonly added: boolean;
+  }>;
+  delete(id: string): Promise<boolean>;
+  check(id: string): Promise<BlobCheck>;
+  keyOf(id: string): Promise<string>;
+  blobKeys(): AsyncIterable<string>;
+  readonly refs: RefStore;
+}
+
+### build/blobs.d.ts#REF_PREFIX
+export declare const REF_PREFIX = "refs/";
+
+### build/blobs.d.ts#RefStore
+export interface RefStore {
+  get(name: string): Promise<Uint8Array | undefined>;
+  put(name: string, bytes: Uint8Array): Promise<void>;
+  delete(name: string): Promise<boolean>;
+  names(prefix: string): AsyncIterable<string>;
+}
+
+### build/blobs.d.ts#blobStore
+export declare function blobStore(bytes: ByteStore, codec?: BlobCodec): BlobStore;
+
+### build/blobs.d.ts#plainCodec
+export declare const plainCodec: BlobCodec;
+
+### build/bytes.d.ts#ByteStore
+export interface ByteStore {
+  readonly label: string;
+  get(key: string): Promise<Uint8Array | undefined>;
+  put(key: string, bytes: Uint8Array): Promise<void>;
+  has(key: string): Promise<boolean>;
+  delete(key: string): Promise<boolean>;
+  keys(prefix: string): AsyncIterable<string>;
+}
+
+### build/bytes.d.ts#assertStoreKey
+export declare function assertStoreKey(value: unknown): asserts value is string;
+
+### build/bytes.d.ts#isStoreKey
+export declare function isStoreKey(value: unknown): value is string;
+
+### build/bytes.d.ts#memoryBytes
+export declare function memoryBytes(label?: string): ByteStore;
+
+### build/chunks.d.ts#ChunkRef
+export interface ChunkRef {
+  readonly id: string;
+  readonly size: number;
+}
+
+### build/chunks.d.ts#DEFAULT_CHUNK_BYTES
+export declare const DEFAULT_CHUNK_BYTES: number;
+
+### build/chunks.d.ts#PutResult
+export interface PutResult extends StoredBytes {
+  readonly addedChunks: number;
+  readonly addedBytes: number;
+}
+
+### build/chunks.d.ts#StoredBytes
+export interface StoredBytes {
+  readonly id: string;
+  readonly size: number;
+  readonly chunks: readonly ChunkRef[];
+}
+
+### build/chunks.d.ts#fixedChunks
+export declare function fixedChunks(source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>, size: number): AsyncGenerator<Uint8Array>;
+
+### build/chunks.d.ts#putChunks
+export declare function putChunks(store: BlobStore, source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>, chunkBytes?: number): Promise<PutResult>;
+
+### build/chunks.d.ts#readChunks
+export declare function readChunks(store: BlobStore, record: StoredBytes): AsyncGenerator<Uint8Array>;
+
+### build/errors.d.ts#BackupError
+export declare class BackupError extends Error {
+  readonly code: BackupErrorCode;
+  constructor(code: BackupErrorCode, message: string);
+}
+
+### build/errors.d.ts#BackupErrorCode
+export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret";
+
+### build/folder.d.ts#FOLDER_TEMP
+export declare const FOLDER_TEMP = ".tmp";
+
+### build/folder.d.ts#folderBytes
+export declare function folderBytes(root: string): ByteStore;
+
+### build/ids.d.ts#BLOB_ID
+export declare const BLOB_ID: RegExp;
+
+### build/ids.d.ts#assertBlobId
+export declare function assertBlobId(value: unknown): asserts value is string;
+
+### build/ids.d.ts#blobIdOf
+export declare function blobIdOf(bytes: Uint8Array): string;
+
+### build/ids.d.ts#isBlobId
+export declare function isBlobId(value: unknown): value is string;
+
+### build/manifest.d.ts#FileEntry
+export interface FileEntry extends StoredBytes {
+  readonly path: string;
+}
+
+### build/manifest.d.ts#MANIFEST_FORMAT
+export declare const MANIFEST_FORMAT = "backup-manifest/1";
+
+### build/manifest.d.ts#Manifest
+export interface Manifest {
+  readonly format: typeof MANIFEST_FORMAT;
+  readonly at: string;
+  readonly label: string;
+  readonly files: readonly FileEntry[];
+}
+
+### build/manifest.d.ts#SNAPSHOT_PREFIX
+export declare const SNAPSHOT_PREFIX = "snapshots/";
+
+### build/manifest.d.ts#chunkIds
+export declare function chunkIds(manifests: Iterable<Manifest>): Set<string>;
+
+### build/manifest.d.ts#isEntryPath
+export declare function isEntryPath(value: unknown): value is string;
+
+### build/manifest.d.ts#isSourceLabel
+export declare function isSourceLabel(value: unknown): value is string;
+
+### build/manifest.d.ts#listSnapshots
+export declare function listSnapshots(store: BlobStore, label?: string): Promise<string[]>;
+
+### build/manifest.d.ts#manifestBytes
+export declare function manifestBytes(manifest: Manifest): Uint8Array;
+
+### build/manifest.d.ts#parseManifest
+export declare function parseManifest(value: unknown): Manifest;
+
+### build/manifest.d.ts#readManifest
+export declare function readManifest(store: BlobStore, name: string): Promise<Manifest>;
+
+### build/manifest.d.ts#snapshotName
+export declare function snapshotName(label: string, at: string): string;
+
+### build/seal.d.ts#SEAL_MAGIC
+export declare const SEAL_MAGIC: Uint8Array;
+
+### build/seal.d.ts#SEAL_NONCE_BYTES
+export declare const SEAL_NONCE_BYTES = 12;
+
+### build/seal.d.ts#SEAL_SECRET_BYTES
+export declare const SEAL_SECRET_BYTES = 32;
+
+### build/seal.d.ts#SEAL_TAG_BYTES
+export declare const SEAL_TAG_BYTES = 16;
+
+### build/seal.d.ts#sealCodec
+export declare function sealCodec(secret: Uint8Array): Promise<BlobCodec>;
+
+### build/snapshot.d.ts#RestoreOptions
+export interface RestoreOptions {
+  readonly folder: string;
+  readonly select?: (file: FileEntry) => boolean;
+}
+
+### build/snapshot.d.ts#SnapshotOptions
+export interface SnapshotOptions {
+  readonly root: string;
+  readonly label: string;
+  readonly include?: readonly string[];
+  readonly ignore?: readonly string[];
+  readonly at?: Date;
+  readonly chunkBytes?: number;
+}
+
+### build/snapshot.d.ts#SnapshotResult
+export interface SnapshotResult {
+  readonly name: string;
+  readonly manifest: Manifest;
+  readonly bytes: number;
+  readonly addedChunks: number;
+  readonly addedBytes: number;
+}
+
+### build/snapshot.d.ts#restoreFiles
+export declare function restoreFiles(store: BlobStore, manifest: Manifest, options: RestoreOptions): Promise<number>;
+
+### build/snapshot.d.ts#snapshotFolder
+export declare function snapshotFolder(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult>;
+
+### build/verify.d.ts#ReplicateOptions
+export interface ReplicateOptions {
+  readonly label?: string;
+}
+
+### build/verify.d.ts#ReplicateResult
+export interface ReplicateResult {
+  readonly snapshots: readonly string[];
+  readonly chunks: number;
+  readonly bytes: number;
+}
+
+### build/verify.d.ts#VerifyOptions
+export interface VerifyOptions {
+  readonly deep?: boolean;
+}
+
+### build/verify.d.ts#VerifyProblem
+export interface VerifyProblem {
+  readonly path: string;
+  readonly chunk: string;
+  readonly state: "missing" | "bad";
+}
+
+### build/verify.d.ts#VerifyResult
+export interface VerifyResult {
+  readonly files: number;
+  readonly chunks: number;
+  readonly problems: readonly VerifyProblem[];
+}
+
+### build/verify.d.ts#replicate
+export declare function replicate(from: BlobStore, to: BlobStore, options?: ReplicateOptions): Promise<ReplicateResult>;
+
+### build/verify.d.ts#verifyManifest
+export declare function verifyManifest(store: BlobStore, manifest: Manifest, options?: VerifyOptions): Promise<VerifyResult>;
