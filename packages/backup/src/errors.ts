@@ -17,7 +17,9 @@ export type BackupErrorCode =
   /** A blob or a ref that the operation needs is not in the store. */
   | "missing"
   /** A key for encryption does not have 32 bytes. */
-  | "bad-secret";
+  | "bad-secret"
+  /** A remote store gave an error answer, for example an HTTP status of 403 or 500 from the S3 API. */
+  | "store";
 
 /** The error of the backup core. */
 export class BackupError extends Error {

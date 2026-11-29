@@ -6,7 +6,9 @@ This file is the plan of backup. The Status page of the site reads it, and the t
 | --- | --- | --- | --- |
 | R1 | The core | done | `@mark1russell7/backup`: blobs by SHA-256, files as chunks, manifests, AES-256-GCM, a folder store, the verify check and the replication. |
 | R2 | Retention and prune | open | Retention rules as data (keep daily, weekly and monthly snapshots in a time zone), and the removal of each blob that no kept manifest names. |
-| R3 | The store of the S3 API | open | A byte store over the S3 API (Backblaze B2 first), with signed requests through `polite-crawler/api`, and a local S3 test server for the tests. |
+| R3 | The store of the S3 API | done | A byte store over the S3 API (Backblaze B2 first), with requests signed by `polite-crawler/api`. The tests use a model of a bucket that checks each signature. |
 | R4 | The first npm release | open | The first publish of `@mark1russell7/backup`, so that other repositories use it with a caret range. |
 | R5 | The blob store of media documents | open | The upload procedures of `@procedures/media` keep their files in a blob store of this package. |
 | R6 | The demo site | open | Replace the first site with a live demo: a snapshot of files in the browser, a change of a byte, and the verify check that finds it. |
+| R7 | A check against a real S3 server | open | A CI job starts a MinIO container and runs the tests of the S3 store against it, so the model of a bucket has a real reference. |
+| R8 | Retries of the S3 store | open | A retry with backoff for an answer of 429, 500 or 503, from `@mark1russell7/service`. Today a caller starts the operation again. |

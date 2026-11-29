@@ -26,6 +26,10 @@ type RefStore: build/blobs.d.ts#RefStore
 type ReplicateOptions: build/verify.d.ts#ReplicateOptions
 type ReplicateResult: build/verify.d.ts#ReplicateResult
 type RestoreOptions: build/snapshot.d.ts#RestoreOptions
+type S3Answer: build/s3.d.ts#S3Answer
+type S3Fetch: build/s3.d.ts#S3Fetch
+type S3Options: build/s3.d.ts#S3Options
+type S3Request: build/s3.d.ts#S3Request
 SEAL_MAGIC: build/seal.d.ts#SEAL_MAGIC
 SEAL_NONCE_BYTES: build/seal.d.ts#SEAL_NONCE_BYTES
 SEAL_SECRET_BYTES: build/seal.d.ts#SEAL_SECRET_BYTES
@@ -51,6 +55,7 @@ isStoreKey: build/bytes.d.ts#isStoreKey
 listSnapshots: build/manifest.d.ts#listSnapshots
 manifestBytes: build/manifest.d.ts#manifestBytes
 memoryBytes: build/bytes.d.ts#memoryBytes
+parseListAnswer: build/s3.d.ts#parseListAnswer
 parseManifest: build/manifest.d.ts#parseManifest
 plainCodec: build/blobs.d.ts#plainCodec
 putChunks: build/chunks.d.ts#putChunks
@@ -58,6 +63,7 @@ readChunks: build/chunks.d.ts#readChunks
 readManifest: build/manifest.d.ts#readManifest
 replicate: build/verify.d.ts#replicate
 restoreFiles: build/snapshot.d.ts#restoreFiles
+s3Bytes: build/s3.d.ts#s3Bytes
 sealCodec: build/seal.d.ts#sealCodec
 snapshotFolder: build/snapshot.d.ts#snapshotFolder
 snapshotName: build/manifest.d.ts#snapshotName
@@ -169,7 +175,7 @@ export declare class BackupError extends Error {
 }
 
 ### build/errors.d.ts#BackupErrorCode
-export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret";
+export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "store";
 
 ### build/folder.d.ts#FOLDER_TEMP
 export declare const FOLDER_TEMP = ".tmp";
@@ -231,6 +237,44 @@ export declare function readManifest(store: BlobStore, name: string): Promise<Ma
 
 ### build/manifest.d.ts#snapshotName
 export declare function snapshotName(label: string, at: string): string;
+
+### build/s3.d.ts#S3Answer
+export interface S3Answer {
+  readonly status: number;
+  arrayBuffer(): Promise<ArrayBuffer>;
+  text(): Promise<string>;
+}
+
+### build/s3.d.ts#S3Fetch
+export type S3Fetch = (url: string, init: S3Request) => Promise<S3Answer>;
+
+### build/s3.d.ts#S3Options
+export interface S3Options {
+  readonly endpoint: string;
+  readonly bucket: string;
+  readonly region: string;
+  readonly credentials: SigV4Credentials;
+  readonly prefix?: string;
+  readonly fetch?: S3Fetch;
+  readonly now?: () => number;
+  readonly pageSize?: number;
+}
+
+### build/s3.d.ts#S3Request
+export interface S3Request {
+  readonly method: "GET" | "PUT" | "HEAD" | "DELETE";
+  readonly headers: Record<string, string>;
+  readonly body?: Uint8Array<ArrayBuffer>;
+}
+
+### build/s3.d.ts#parseListAnswer
+export declare function parseListAnswer(xml: string): {
+  readonly keys: string[];
+  readonly next: string | undefined;
+};
+
+### build/s3.d.ts#s3Bytes
+export declare function s3Bytes(options: S3Options): ByteStore;
 
 ### build/seal.d.ts#SEAL_MAGIC
 export declare const SEAL_MAGIC: Uint8Array;

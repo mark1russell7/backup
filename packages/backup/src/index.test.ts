@@ -19,14 +19,17 @@ import {
   parseManifest,
   putChunks,
   readChunks,
+  parseListAnswer,
   readManifest,
   replicate,
   restoreFiles,
+  s3Bytes,
   sealCodec,
   snapshotFolder,
   snapshotName,
   verifyManifest,
 } from "./index.ts";
+import { s3Model } from "./s3-model.testkit.ts";
 
 const text = (value: string): Uint8Array => new TextEncoder().encode(value);
 const collect = async <T>(items: AsyncIterable<T>): Promise<T[]> => {
@@ -60,9 +63,16 @@ describe("the ids and the keys", () => {
   });
 });
 
+const S3 = { endpoint: "https://s3.example.test", bucket: "backup-test", region: "us-west-004", credentials: { accessKeyId: "AKIDTEST", secretAccessKey: "secret-test" } };
+const s3Store = (pageSize = 1000): ByteStore => {
+  const model = s3Model(S3.endpoint, S3.bucket, S3.region, S3.credentials);
+  return s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), pageSize, prefix: "fleet/files" });
+};
+
 const byteStores: [string, () => ByteStore][] = [
   ["memory", () => memoryBytes()],
   ["folder", () => folderBytes(join(dir, "store"))],
+  ["S3 API (a model of a bucket, pages of 1 key)", () => s3Store(1)],
 ];
 
 describe.each(byteStores)("the byte store of the %s", (_, make) => {
@@ -323,5 +333,63 @@ describe("the replication to a second store", () => {
     await expect(replicate(local, remote)).rejects.toMatchObject({ code: "missing" });
     expect(await listSnapshots(remote)).toEqual([]);
     expect(await remote.refs.get(name)).toBeUndefined();
+  });
+});
+
+describe("the byte store of the S3 API", () => {
+  const make = () => {
+    const model = s3Model(S3.endpoint, S3.bucket, S3.region, S3.credentials);
+    const store = s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), prefix: "fleet/files" });
+    return { model, store };
+  };
+
+  it("keeps each key under the prefix, with a path-style address and a signature that the bucket accepts", async () => {
+    const { model, store } = make();
+    await store.put("blobs/ab/a+b", text("1"));
+    expect([...model.objects.keys()]).toEqual(["fleet/files/blobs/ab/a+b"]);
+    expect(model.requests[0]).toEqual({ method: "PUT", url: "https://s3.example.test/backup-test/fleet/files/blobs/ab/a%2Bb" });
+    expect(await store.get("blobs/ab/a+b")).toEqual(text("1"));
+    expect(store.label).toBe("s3:s3.example.test/backup-test/fleet/files");
+  });
+
+  it("gives the code store for a signature that the bucket refuses, and for an error of the server", async () => {
+    const model = s3Model(S3.endpoint, S3.bucket, S3.region, S3.credentials);
+    const wrong = s3Bytes({ ...S3, credentials: { accessKeyId: "AKIDTEST", secretAccessKey: "other" }, fetch: model.fetch });
+    await expect(wrong.put("refs/a", text("1"))).rejects.toMatchObject({ code: "store", message: expect.stringContaining("HTTP 403 SignatureDoesNotMatch") });
+    const { model: down, store } = make();
+    down.failWith = 500;
+    await expect(store.get("refs/a")).rejects.toMatchObject({ code: "store", message: expect.stringContaining("HTTP 500 InternalError") });
+    await expect(collect(store.keys(""))).rejects.toMatchObject({ code: "store" });
+  });
+
+  it("leaves out the keys outside the prefix and the keys that are not keys of a byte store", async () => {
+    const { model, store } = make();
+    model.objects.set("other/x", text("1"));
+    model.objects.set("fleet/files/a b", text("2"));
+    model.objects.set("fleet/files/refs/a", text("3"));
+    expect(await collect(store.keys(""))).toEqual(["refs/a"]);
+  });
+
+  it("refuses a bad bucket, prefix, endpoint or page size with the code bad-key", () => {
+    for (const bad of [{ bucket: "A" }, { prefix: "../x" }, { endpoint: "ftp://x" }, { endpoint: "no address" }, { pageSize: 0 }]) {
+      expect(() => s3Bytes({ ...S3, ...bad }), JSON.stringify(bad)).toThrow(expect.objectContaining({ code: "bad-key" }));
+    }
+  });
+
+  it("reads the keys, the truncation and the token of a list answer, with XML entities", () => {
+    const xmlAnswer = "<ListBucketResult><Contents><Key>a&amp;b</Key></Contents><Contents><Key>c</Key></Contents><IsTruncated>true</IsTruncated><NextContinuationToken>t&lt;1</NextContinuationToken></ListBucketResult>";
+    expect(parseListAnswer(xmlAnswer)).toEqual({ keys: ["a&b", "c"], next: "t<1" });
+    expect(parseListAnswer("<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>")).toEqual({ keys: [], next: undefined });
+  });
+
+  it("keeps a sealed snapshot in the bucket and verifies it", async () => {
+    const { store } = make();
+    const root = join(dir, "source");
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "f"), "file one");
+    const remote = blobStore(store, await sealCodec(secret(5)));
+    const { manifest } = await snapshotFolder(remote, { root, label: "site", at: new Date("2026-11-29T03:00:00Z") });
+    expect(await verifyManifest(remote, manifest)).toMatchObject({ problems: [] });
+    expect(await listSnapshots(remote, "site")).toEqual(["snapshots/site/20261129T030000.000Z"]);
   });
 });
