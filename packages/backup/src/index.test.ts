@@ -380,6 +380,18 @@ describe("the byte store of the S3 API", () => {
     const xmlAnswer = "<ListBucketResult><Contents><Key>a&amp;b</Key></Contents><Contents><Key>c</Key></Contents><IsTruncated>true</IsTruncated><NextContinuationToken>t&lt;1</NextContinuationToken></ListBucketResult>";
     expect(parseListAnswer(xmlAnswer)).toEqual({ keys: ["a&b", "c"], next: "t<1" });
     expect(parseListAnswer("<ListBucketResult><IsTruncated>false</IsTruncated></ListBucketResult>")).toEqual({ keys: [], next: undefined });
+    // An open tag with no close gives no key, and the keys before it stay.
+    expect(parseListAnswer("<Contents><Key>a</Key></Contents><Contents><Key>b</Key>").keys).toEqual(["a"]);
+  });
+
+  it("reads a hostile answer and a prefix of many slashes in linear time (the class of CodeQL js/polynomial-redos)", async () => {
+    const started = performance.now();
+    expect(parseListAnswer("<Contents>a".repeat(200_000)).keys).toEqual([]);
+    const store = s3Bytes({ ...S3, prefix: `fleet${"/".repeat(200_000)}` });
+    expect(store.label).toBe("s3:s3.example.test/backup-test/fleet");
+    expect(s3Bytes({ ...S3, endpoint: `https://s3.example.test${"/".repeat(200_000)}` }).label).toBe("s3:s3.example.test/backup-test");
+    // A quadratic scan of 200 000 open tags takes minutes. A linear one takes milliseconds: the bound is wide for a slow runner.
+    expect(performance.now() - started).toBeLessThan(2_000);
   });
 
   it("keeps a sealed snapshot in the bucket and verifies it", async () => {

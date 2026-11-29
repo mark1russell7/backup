@@ -50,6 +50,13 @@ export interface S3Options {
 
 const BUCKET = /^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/;
 
+/** This function removes the slashes at the end of a text, in linear time (a regular expression `/\/+$/` is slow on many slashes). */
+const trimSlashes = (text: string): string => {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === "/") end--;
+  return text.slice(0, end);
+};
+
 const xmlText = (text: string): string =>
   text.replace(/&(lt|gt|quot|apos|amp);/g, (_, name: string) => ({ lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" })[name] ?? "");
 
@@ -60,10 +67,15 @@ const tagOf = (xml: string, tag: string): string | undefined => {
 
 /** This function gives the keys and the next token of the XML answer of a ListObjectsV2 request of the S3 API. */
 export function parseListAnswer(xml: string): { readonly keys: string[]; readonly next: string | undefined } {
+  // A scan with indexOf, not a lazy regular expression: the time stays linear for an answer with many open tags (CodeQL js/polynomial-redos).
   const keys: string[] = [];
-  for (const match of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
-    const key = tagOf(match[1] ?? "", "Key");
+  const open = "<Contents>", close = "</Contents>";
+  for (let at = xml.indexOf(open); at >= 0; ) {
+    const end = xml.indexOf(close, at + open.length);
+    if (end < 0) break;
+    const key = tagOf(xml.slice(at + open.length, end), "Key");
     if (key !== undefined) keys.push(key);
+    at = xml.indexOf(open, end + close.length);
   }
   const truncated = tagOf(xml, "IsTruncated") === "true";
   return { keys, next: truncated ? tagOf(xml, "NextContinuationToken") : undefined };
@@ -73,7 +85,7 @@ export function parseListAnswer(xml: string): { readonly keys: string[]; readonl
 export function s3Bytes(options: S3Options): ByteStore {
   const { bucket, region, credentials } = options;
   if (!BUCKET.test(bucket)) throw new BackupError("bad-key", `${JSON.stringify(bucket)} is not a name of a bucket`);
-  const prefix = options.prefix === undefined || options.prefix === "" ? "" : `${options.prefix.replace(/\/+$/, "")}/`;
+  const prefix = options.prefix === undefined || options.prefix === "" ? "" : `${trimSlashes(options.prefix)}/`;
   if (prefix !== "" && !isStoreKey(prefix.slice(0, -1))) throw new BackupError("bad-key", `${JSON.stringify(options.prefix)} is not a folder of a byte store`);
   let base: URL;
   try {
@@ -82,7 +94,7 @@ export function s3Bytes(options: S3Options): ByteStore {
     throw new BackupError("bad-key", `${JSON.stringify(options.endpoint)} is not an address`);
   }
   if (base.protocol !== "https:" && base.protocol !== "http:") throw new BackupError("bad-key", `the endpoint ${options.endpoint} is not HTTP or HTTPS`);
-  const root = `${base.origin}${base.pathname.replace(/\/+$/, "")}/${bucket}`;
+  const root = `${base.origin}${trimSlashes(base.pathname)}/${bucket}`;
   const fetch: S3Fetch = options.fetch ?? (globalThis.fetch as S3Fetch);
   const now = options.now ?? Date.now;
   const pageSize = options.pageSize ?? 1000;
