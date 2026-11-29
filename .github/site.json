@@ -1,0 +1,11 @@
+{
+  "$comment": "The site config of backup (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. check:conventions parses the roadmap on each pull request (roadmap-parses).",
+  "build": "pnpm --filter @backup/site run build",
+  "out": "packages/site/dist",
+  "env": { "SITE_BASE": "/{repo}" },
+  "packages": "@mark1russell7/backup",
+  "site-name": "backup",
+  "roadmap": "docs/ROADMAP.md",
+  "site-check": true,
+  "site-check-pages": "/,/releases/,/status/"
+}

@@ -1,0 +1,327 @@
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  BackupError,
+  blobIdOf,
+  blobStore,
+  type ByteStore,
+  chunkIds,
+  fixedChunks,
+  folderBytes,
+  isBlobId,
+  isEntryPath,
+  isStoreKey,
+  listSnapshots,
+  manifestBytes,
+  memoryBytes,
+  parseManifest,
+  putChunks,
+  readChunks,
+  readManifest,
+  replicate,
+  restoreFiles,
+  sealCodec,
+  snapshotFolder,
+  snapshotName,
+  verifyManifest,
+} from "./index.ts";
+
+const text = (value: string): Uint8Array => new TextEncoder().encode(value);
+const collect = async <T>(items: AsyncIterable<T>): Promise<T[]> => {
+  const out: T[] = [];
+  for await (const item of items) out.push(item);
+  return out;
+};
+const secret = (seed: number): Uint8Array => Uint8Array.from({ length: 32 }, (_, i) => (seed * 31 + i) & 0xff);
+// The SHA-256 of "abc" (FIPS 180-2).
+const ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+
+let dir = "";
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), "backup-test-"));
+});
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+describe("the ids and the keys", () => {
+  it("gives the SHA-256 of the bytes as the id, and reads only the form of an id", () => {
+    expect(blobIdOf(text("abc"))).toBe(ABC);
+    expect(isBlobId(ABC)).toBe(true);
+    expect(isBlobId(ABC.toUpperCase())).toBe(false);
+    expect(isBlobId(ABC.slice(1))).toBe(false);
+  });
+
+  it("takes only keys that are safe relative paths and safe object keys", () => {
+    expect(isStoreKey("blobs/ab/abc")).toBe(true);
+    for (const bad of ["", "a//b", "../a", "a/./b", "a\\b", "C:/a", "a b", "/a", "a/", "a:b"]) expect(isStoreKey(bad), bad).toBe(false);
+  });
+});
+
+const byteStores: [string, () => ByteStore][] = [
+  ["memory", () => memoryBytes()],
+  ["folder", () => folderBytes(join(dir, "store"))],
+];
+
+describe.each(byteStores)("the byte store of the %s", (_, make) => {
+  it("keeps, gives, lists and removes bytes by key", async () => {
+    const store = make();
+    expect(await store.get("refs/a")).toBeUndefined();
+    expect(await collect(store.keys("refs/"))).toEqual([]);
+    await store.put("refs/b", text("2"));
+    await store.put("refs/a", text("1"));
+    await store.put("blobs/ab/abc", text("3"));
+    await store.put("refs/a", text("one"));
+    expect(await store.get("refs/a")).toEqual(text("one"));
+    expect(await store.has("refs/b")).toBe(true);
+    expect(await collect(store.keys("refs/"))).toEqual(["refs/a", "refs/b"]);
+    // A prefix that ends inside a name.
+    expect(await collect(store.keys("blobs/a"))).toEqual(["blobs/ab/abc"]);
+    expect(await store.delete("refs/a")).toBe(true);
+    expect(await store.delete("refs/a")).toBe(false);
+    expect(await store.has("refs/a")).toBe(false);
+  });
+
+  it("refuses a bad key with the code bad-key", async () => {
+    const store = make();
+    await expect(store.put("../x", text("1"))).rejects.toMatchObject({ code: "bad-key" });
+    await expect(store.get("a//b")).rejects.toBeInstanceOf(BackupError);
+  });
+});
+
+describe("the byte store of a folder", () => {
+  it("lists no temporary file of a put", async () => {
+    const root = join(dir, "store");
+    const store = folderBytes(root);
+    await store.put("refs/a", text("1"));
+    await mkdir(join(root, ".tmp"), { recursive: true });
+    await writeFile(join(root, ".tmp", "x.part"), "part");
+    expect(await collect(store.keys(""))).toEqual(["refs/a"]);
+  });
+});
+
+describe("the blob store", () => {
+  it("keeps a blob one time, gives it back and checks it", async () => {
+    const bytes = memoryBytes();
+    const store = blobStore(bytes);
+    expect(await store.put(text("abc"))).toEqual({ id: ABC, added: true });
+    expect(await store.put(text("abc"))).toEqual({ id: ABC, added: false });
+    expect(await store.keyOf(ABC)).toBe(`blobs/ba/${ABC}`);
+    expect(await store.get(ABC)).toEqual(text("abc"));
+    expect(await store.check(ABC)).toBe("ok");
+    expect(await collect(store.blobKeys())).toEqual([`blobs/ba/${ABC}`]);
+    await bytes.put(`blobs/ba/${ABC}`, text("abd"));
+    expect(await store.check(ABC)).toBe("bad");
+    await expect(store.get(ABC)).rejects.toMatchObject({ code: "bad-hash" });
+    expect(await store.delete(ABC)).toBe(true);
+    expect(await store.check(ABC)).toBe("missing");
+    await expect(store.has("not-an-id")).rejects.toMatchObject({ code: "bad-id" });
+  });
+
+  it("keeps refs by name", async () => {
+    const store = blobStore(memoryBytes());
+    await store.refs.put("snapshots/x/1", text("m1"));
+    await store.refs.put("snapshots/y/2", text("m2"));
+    expect(await store.refs.get("snapshots/x/1")).toEqual(text("m1"));
+    expect(await collect(store.refs.names("snapshots/x/"))).toEqual(["snapshots/x/1"]);
+    expect(await store.refs.delete("snapshots/x/1")).toBe(true);
+  });
+});
+
+describe("the sealed codec", () => {
+  it("keeps no plain byte and no id on the byte store, and opens only with its key", async () => {
+    const bytes = memoryBytes();
+    const store = blobStore(bytes, await sealCodec(secret(1)));
+    const plain = text("the uploaded file of a person");
+    const { id } = await store.put(plain);
+    await store.refs.put("snapshots/x/1", text("manifest"));
+    const keys = await collect(bytes.keys(""));
+    expect(keys.some((key) => key.includes(id))).toBe(false);
+    const sealed = await bytes.get(await store.keyOf(id));
+    expect(sealed).toBeDefined();
+    expect(Buffer.from(sealed!).includes(Buffer.from(plain))).toBe(false);
+    expect([...sealed!.subarray(0, 4)]).toEqual([0x42, 0x4b, 0x53, 0x31]);
+    expect(sealed!.length).toBe(plain.length + 4 + 12 + 16);
+    expect(await store.get(id)).toEqual(plain);
+    expect(await store.refs.get("snapshots/x/1")).toEqual(text("manifest"));
+
+    // The same bytes under another key: the additional data does not match.
+    await bytes.put("refs/snapshots/x/2", (await bytes.get("refs/snapshots/x/1"))!);
+    await expect(store.refs.get("snapshots/x/2")).rejects.toMatchObject({ code: "bad-seal" });
+
+    // Another key reads other names, and sealed bytes do not open under it.
+    const other = blobStore(bytes, await sealCodec(secret(2)));
+    expect(await other.has(id)).toBe(false);
+    await expect(other.refs.get("snapshots/x/1")).rejects.toMatchObject({ code: "bad-seal" });
+
+    // A changed byte.
+    const changed = sealed!.slice();
+    changed[changed.length - 1] = (changed[changed.length - 1] ?? 0) ^ 1;
+    await bytes.put(await store.keyOf(id), changed);
+    expect(await store.check(id)).toBe("bad");
+    await bytes.put(await store.keyOf(id), text("short"));
+    expect(await store.check(id)).toBe("bad");
+  });
+
+  it("refuses a key that does not have 32 bytes", async () => {
+    await expect(sealCodec(new Uint8Array(16))).rejects.toMatchObject({ code: "bad-secret" });
+  });
+});
+
+describe("the chunks of a file", () => {
+  it("cuts parts of any size into chunks of the fixed size", async () => {
+    const all = Uint8Array.from({ length: 23 }, (_, i) => i);
+    for (const cuts of [[23], [1, 22], [5, 5, 5, 8], [0, 10, 0, 13], [7, 7, 7, 2]]) {
+      const parts: Uint8Array[] = [];
+      let at = 0;
+      for (const n of cuts) {
+        parts.push(all.subarray(at, at + n));
+        at += n;
+      }
+      const chunks = await collect(fixedChunks(parts, 7));
+      expect(chunks.map((c) => c.length), String(cuts)).toEqual([7, 7, 7, 2]);
+      expect(Buffer.concat(chunks)).toEqual(Buffer.from(all));
+    }
+    expect(await collect(fixedChunks([], 7))).toEqual([]);
+    await expect(collect(fixedChunks([all], 0))).rejects.toBeInstanceOf(RangeError);
+  });
+
+  it("keeps a file as chunks with the SHA-256 of all its bytes, and reads it back with a check", async () => {
+    const store = blobStore(memoryBytes());
+    const data = Uint8Array.from({ length: 50 }, (_, i) => i % 10);
+    const put = await putChunks(store, [data], 10);
+    expect(put.id).toBe(blobIdOf(data));
+    expect(put.chunks.length).toBe(5);
+    // The 5 chunks have equal bytes, so the store keeps one blob.
+    expect(put.addedChunks).toBe(1);
+    expect(Buffer.concat(await collect(readChunks(store, put)))).toEqual(Buffer.from(data));
+    await expect(collect(readChunks(store, { ...put, id: ABC }))).rejects.toMatchObject({ code: "bad-hash" });
+    await expect(collect(readChunks(store, { ...put, size: 49 }))).rejects.toMatchObject({ code: "bad-hash" });
+    await store.delete(put.chunks[0]!.id);
+    await expect(collect(readChunks(store, put))).rejects.toMatchObject({ code: "missing" });
+
+    const empty = await putChunks(store, [], 10);
+    expect(empty).toMatchObject({ id: blobIdOf(new Uint8Array(0)), size: 0, chunks: [] });
+    expect(await collect(readChunks(store, empty))).toEqual([]);
+  });
+});
+
+describe("the manifest", () => {
+  it("names a snapshot by its label and its time, with no character that a folder refuses", () => {
+    expect(snapshotName("fleet-site-files", "2026-11-28T03:00:00.000Z")).toBe("snapshots/fleet-site-files/20261128T030000.000Z");
+    expect(() => snapshotName("Bad Label", "2026-11-28T03:00:00Z")).toThrow(BackupError);
+    expect(() => snapshotName("ok", "yesterday")).toThrow(BackupError);
+  });
+
+  it("refuses a manifest of a bad form, and an unsafe path", () => {
+    const good = { format: "backup-manifest/1", at: "2026-11-28T03:00:00Z", label: "x", files: [{ path: "a/b.txt", id: ABC, size: 3, chunks: [{ id: ABC, size: 3 }] }] };
+    expect(parseManifest(good)).toBe(good);
+    for (const bad of [
+      null,
+      { ...good, format: "other" },
+      { ...good, at: "now" },
+      { ...good, files: [{ ...good.files[0], path: "../x" }] },
+      { ...good, files: [{ ...good.files[0], size: 4 }] },
+      { ...good, files: [{ ...good.files[0], chunks: [{ id: "x", size: 3 }] }] },
+    ]) {
+      expect(() => parseManifest(bad)).toThrow(BackupError);
+    }
+    for (const path of ["a", "a/b", ".hidden/x"]) expect(isEntryPath(path)).toBe(true);
+    for (const path of ["", "/a", "a/../b", "a\\b", "C:/x", "a//b"]) expect(isEntryPath(path), path).toBe(false);
+  });
+});
+
+describe("a snapshot of a folder", () => {
+  const source = async (): Promise<string> => {
+    const root = join(dir, "source");
+    await mkdir(join(root, "sub"), { recursive: true });
+    await writeFile(join(root, "a.txt"), "alpha");
+    await writeFile(join(root, "sub", "b.bin"), Buffer.alloc(25, 7));
+    await writeFile(join(root, "empty"), "");
+    return root;
+  };
+
+  it("copies each file, checks the copy, and restores the same bytes", async () => {
+    const root = await source();
+    const store = blobStore(folderBytes(join(dir, "store")));
+    const first = await snapshotFolder(store, { root, label: "site", at: new Date("2026-11-28T03:00:00Z"), chunkBytes: 10 });
+    expect(first.name).toBe("snapshots/site/20261128T030000.000Z");
+    expect(first.manifest.files.map((f) => f.path)).toEqual(["a.txt", "empty", "sub/b.bin"]);
+    expect(first.bytes).toBe(30);
+    expect(await readManifest(store, first.name)).toEqual(first.manifest);
+    expect(await verifyManifest(store, first.manifest)).toMatchObject({ files: 3, problems: [] });
+
+    // A second snapshot of the same files adds no chunk.
+    const second = await snapshotFolder(store, { root, label: "site", at: new Date("2026-11-29T03:00:00Z"), chunkBytes: 10 });
+    expect(second.addedChunks).toBe(0);
+    expect(await listSnapshots(store, "site")).toEqual([first.name, second.name]);
+    expect(chunkIds([first.manifest, second.manifest]).size).toBe(first.manifest.files.flatMap((f) => f.chunks).length - 1);
+
+    const out = join(dir, "out");
+    expect(await restoreFiles(store, first.manifest, { folder: out })).toBe(3);
+    expect(await readFile(join(out, "a.txt"), "utf8")).toBe("alpha");
+    expect(await readFile(join(out, "sub", "b.bin"))).toEqual(Buffer.alloc(25, 7));
+    expect(await readFile(join(out, "empty"))).toEqual(Buffer.alloc(0));
+    expect(await restoreFiles(store, first.manifest, { folder: join(dir, "one"), select: (f) => f.path === "a.txt" })).toBe(1);
+  });
+
+  it("tells each chunk that is missing or bad, and restores no file from a bad chunk", async () => {
+    const root = await source();
+    const bytes = folderBytes(join(dir, "store"));
+    const store = blobStore(bytes);
+    const { manifest } = await snapshotFolder(store, { root, label: "site", chunkBytes: 10 });
+    const alpha = manifest.files.find((f) => f.path === "a.txt")!.chunks[0]!.id;
+    const seven = manifest.files.find((f) => f.path === "sub/b.bin")!.chunks[0]!.id;
+    await bytes.put(await store.keyOf(alpha), text("alpha!"));
+    await store.delete(seven);
+    const shallow = await verifyManifest(store, manifest, { deep: false });
+    expect(shallow.problems).toEqual([
+      { path: "sub/b.bin", chunk: seven, state: "missing" },
+      { path: "sub/b.bin", chunk: seven, state: "missing" },
+    ]);
+    const deep = await verifyManifest(store, manifest);
+    expect(deep.problems.map((p) => [p.path, p.state])).toEqual([["a.txt", "bad"], ["sub/b.bin", "missing"], ["sub/b.bin", "missing"]]);
+    const out = join(dir, "out");
+    await expect(restoreFiles(store, manifest, { folder: out, select: (f) => f.path === "a.txt" })).rejects.toMatchObject({ code: "bad-hash" });
+    await expect(readFile(join(out, "a.txt"))).rejects.toMatchObject({ code: "ENOENT" });
+  });
+});
+
+describe("the replication to a second store", () => {
+  it("copies the chunks and then the manifests to a sealed store, one time", async () => {
+    const root = join(dir, "source");
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "f"), "file one");
+    const local = blobStore(folderBytes(join(dir, "local")));
+    const remoteBytes = memoryBytes("remote");
+    const remote = blobStore(remoteBytes, await sealCodec(secret(3)));
+    const first = await snapshotFolder(local, { root, label: "site", at: new Date("2026-11-28T03:00:00Z") });
+    expect(await replicate(local, remote)).toEqual({ snapshots: [first.name], chunks: 1, bytes: 8 });
+    expect(await replicate(local, remote)).toEqual({ snapshots: [], chunks: 0, bytes: 0 });
+
+    await writeFile(join(root, "g"), "file two");
+    const second = await snapshotFolder(local, { root, label: "site", at: new Date("2026-11-29T03:00:00Z") });
+    expect(await replicate(local, remote, { label: "site" })).toEqual({ snapshots: [second.name], chunks: 1, bytes: 8 });
+
+    const manifest = await readManifest(remote, second.name);
+    expect(manifestBytes(manifest)).toEqual(manifestBytes(second.manifest));
+    expect(await verifyManifest(remote, manifest)).toMatchObject({ problems: [] });
+    expect(await restoreFiles(remote, manifest, { folder: join(dir, "back") })).toBe(2);
+    expect(await readFile(join(dir, "back", "g"), "utf8")).toBe("file two");
+  });
+
+  it("stops with the code missing when the first store lacks a chunk, and copies no manifest of it", async () => {
+    const root = join(dir, "source");
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "f"), "file one");
+    const local = blobStore(memoryBytes());
+    const remote = blobStore(memoryBytes());
+    const { manifest, name } = await snapshotFolder(local, { root, label: "site" });
+    await local.delete(manifest.files[0]!.chunks[0]!.id);
+    await expect(replicate(local, remote)).rejects.toMatchObject({ code: "missing" });
+    expect(await listSnapshots(remote)).toEqual([]);
+    expect(await remote.refs.get(name)).toBeUndefined();
+  });
+});
