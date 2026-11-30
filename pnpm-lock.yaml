@@ -192,8 +192,8 @@ importers:
         specifier: ^0.5.26
         version: 0.5.28
       '@mark1russell7/boundaries':
-        specifier: ^0.3.3
-        version: 0.3.4(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
+        specifier: ^0.4.0
+        version: 0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
       '@mark1russell7/code-shape':
         specifier: ^0.0.2
         version: 0.0.2
@@ -588,8 +588,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/boundaries@0.3.4':
-    resolution: {integrity: sha512-XpmSYy1l/74NPnZ4LrvTic6E6oHANHQMputXp7vnDr0FsfxHahyzyRujWk8xc3EkwdJq9dj9uqo11ycPZZRGFg==}
+  '@mark1russell7/boundaries@0.4.0':
+    resolution: {integrity: sha512-DWWmDVLJle+Yp4SeuY4xMBDXcMo7vBBMUjR7u3idApHmgY73Yw7I3GByPBxw+w6HHPcqcpl/tlrFgunJktEBVw==}
     engines: {node: '>=22'}
     peerDependencies:
       '@swc/core': ^1.10.0
@@ -2139,7 +2139,7 @@ snapshots:
     dependencies:
       '@mark1russell7/conventions': 0.59.1
 
-  '@mark1russell7/boundaries@0.3.4(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
+  '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
       '@swc/core': 1.16.22
       dependency-cruiser: 18.9.0
