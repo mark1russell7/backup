@@ -25,7 +25,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@mark1russell7/api-report": "^0.5.26",
-    "@mark1russell7/boundaries": "^0.3.3",
+    "@mark1russell7/boundaries": "^0.4.0",
     "@mark1russell7/code-shape": "^0.0.2",
     "@mark1russell7/conventions": "^0.59.0",
     "@mark1russell7/cue": "^2.0.0",
