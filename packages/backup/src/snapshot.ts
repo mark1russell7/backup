@@ -17,7 +17,7 @@ import { type FileEntry, isEntryPath, type Manifest, MANIFEST_FORMAT, manifestBy
 export interface SnapshotOptions {
   /** The folder to copy. */
   readonly root: string;
-  /** The label of the source, for example `fleet-site-files`. */
+  /** The label of the source, for example `app-files`. */
   readonly label: string;
   /** The globs of the files to copy, relative to the root. The default is each file. */
   readonly include?: readonly string[];

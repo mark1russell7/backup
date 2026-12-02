@@ -66,7 +66,7 @@ describe("the ids and the keys", () => {
 const S3 = { endpoint: "https://s3.example.test", bucket: "backup-test", region: "us-west-004", credentials: { accessKeyId: "AKIDTEST", secretAccessKey: "secret-test" } };
 const s3Store = (pageSize = 1000): ByteStore => {
   const model = s3Model(S3.endpoint, S3.bucket, S3.region, S3.credentials);
-  return s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), pageSize, prefix: "fleet/files" });
+  return s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), pageSize, prefix: "app/files" });
 };
 
 const byteStores: [string, () => ByteStore][] = [
@@ -220,7 +220,7 @@ describe("the chunks of a file", () => {
 
 describe("the manifest", () => {
   it("names a snapshot by its label and its time, with no character that a folder refuses", () => {
-    expect(snapshotName("fleet-site-files", "2026-11-28T03:00:00.000Z")).toBe("snapshots/fleet-site-files/20261128T030000.000Z");
+    expect(snapshotName("app-files", "2026-11-28T03:00:00.000Z")).toBe("snapshots/app-files/20261128T030000.000Z");
     expect(() => snapshotName("Bad Label", "2026-11-28T03:00:00Z")).toThrow(BackupError);
     expect(() => snapshotName("ok", "yesterday")).toThrow(BackupError);
   });
@@ -339,17 +339,17 @@ describe("the replication to a second store", () => {
 describe("the byte store of the S3 API", () => {
   const make = () => {
     const model = s3Model(S3.endpoint, S3.bucket, S3.region, S3.credentials);
-    const store = s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), prefix: "fleet/files" });
+    const store = s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), prefix: "app/files" });
     return { model, store };
   };
 
   it("keeps each key under the prefix, with a path-style address and a signature that the bucket accepts", async () => {
     const { model, store } = make();
     await store.put("blobs/ab/a+b", text("1"));
-    expect([...model.objects.keys()]).toEqual(["fleet/files/blobs/ab/a+b"]);
-    expect(model.requests[0]).toEqual({ method: "PUT", url: "https://s3.example.test/backup-test/fleet/files/blobs/ab/a%2Bb" });
+    expect([...model.objects.keys()]).toEqual(["app/files/blobs/ab/a+b"]);
+    expect(model.requests[0]).toEqual({ method: "PUT", url: "https://s3.example.test/backup-test/app/files/blobs/ab/a%2Bb" });
     expect(await store.get("blobs/ab/a+b")).toEqual(text("1"));
-    expect(store.label).toBe("s3:s3.example.test/backup-test/fleet/files");
+    expect(store.label).toBe("s3:s3.example.test/backup-test/app/files");
   });
 
   it("gives the code store for a signature that the bucket refuses, and for an error of the server", async () => {
@@ -365,8 +365,8 @@ describe("the byte store of the S3 API", () => {
   it("leaves out the keys outside the prefix and the keys that are not keys of a byte store", async () => {
     const { model, store } = make();
     model.objects.set("other/x", text("1"));
-    model.objects.set("fleet/files/a b", text("2"));
-    model.objects.set("fleet/files/refs/a", text("3"));
+    model.objects.set("app/files/a b", text("2"));
+    model.objects.set("app/files/refs/a", text("3"));
     expect(await collect(store.keys(""))).toEqual(["refs/a"]);
   });
 
@@ -387,8 +387,8 @@ describe("the byte store of the S3 API", () => {
   it("reads a hostile answer and a prefix of many slashes in linear time (the class of CodeQL js/polynomial-redos)", async () => {
     const started = performance.now();
     expect(parseListAnswer("<Contents>a".repeat(200_000)).keys).toEqual([]);
-    const store = s3Bytes({ ...S3, prefix: `fleet${"/".repeat(200_000)}` });
-    expect(store.label).toBe("s3:s3.example.test/backup-test/fleet");
+    const store = s3Bytes({ ...S3, prefix: `app${"/".repeat(200_000)}` });
+    expect(store.label).toBe("s3:s3.example.test/backup-test/app");
     expect(s3Bytes({ ...S3, endpoint: `https://s3.example.test${"/".repeat(200_000)}` }).label).toBe("s3:s3.example.test/backup-test");
     // A quadratic scan of 200 000 open tags takes minutes. A linear one takes milliseconds: the bound is wide for a slow runner.
     expect(performance.now() - started).toBeLessThan(2_000);
