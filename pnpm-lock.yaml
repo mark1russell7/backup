@@ -199,7 +199,7 @@ importers:
         version: 0.0.2
       '@mark1russell7/conventions':
         specifier: ^0.60.0
-        version: 0.60.0
+        version: 0.60.1
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
@@ -278,7 +278,7 @@ importers:
         version: 2.1.5
       '@mark1russell7/site-pages':
         specifier: ^0.8.8
-        version: 0.8.11
+        version: 0.8.12
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -608,8 +608,8 @@ packages:
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.60.0':
-    resolution: {integrity: sha512-737tvELBXguXTBb+yhLZ9YNfeH+rEbHgi3qawBbhWC5aeQ4HvN5bDBVzl+Fy28kjwmjH70zMF0OzQ2kh/yBSOA==}
+  '@mark1russell7/conventions@0.60.1':
+    resolution: {integrity: sha512-Xijo+pE+QFcRgLz1dEz8IbVnZukyJ14s3XZwVXmQpH9fQpkZiReBezpeUKpYTDPaK3RuJBUBZjLGCNy4e425gw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -728,8 +728,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.11':
-    resolution: {integrity: sha512-luVTPitir51SIA0h/nwtepofwaRH+ZCKUP0GGcHvh1pcTMiHZeB42iYA935iYUp0/hHqdf2Y3q1I/ndBpVzPoQ==}
+  '@mark1russell7/site-pages@0.8.12':
+    resolution: {integrity: sha512-ZVyd/pvCUoT59z1rimeQWL7Rn/W2SuArTx+PxHo8m67lZYYzdtI8wBIJiiODObjVu90+i9NvmQXso0gR96yyaQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2137,7 +2137,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.29':
     dependencies:
-      '@mark1russell7/conventions': 0.60.0
+      '@mark1russell7/conventions': 0.60.1
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2154,7 +2154,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.60.0':
+  '@mark1russell7/conventions@0.60.1':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.28
@@ -2207,7 +2207,7 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
 
-  '@mark1russell7/site-pages@0.8.11':
+  '@mark1russell7/site-pages@0.8.12':
     dependencies:
       '@mark1russell7/rigor-statistics': 0.2.36
 
