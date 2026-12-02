@@ -38,7 +38,7 @@ export interface S3Options {
   readonly region: string;
   /** The key of the account: an input, for example from a file of the user. */
   readonly credentials: SigV4Credentials;
-  /** The folder of the store in the bucket, for example `fleet/files`. The default is the root of the bucket. */
+  /** The folder of the store in the bucket, for example `app/files`. The default is the root of the bucket. */
   readonly prefix?: string;
   /** The fetch. The default is the global `fetch`. */
   readonly fetch?: S3Fetch;

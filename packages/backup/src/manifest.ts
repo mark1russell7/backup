@@ -26,7 +26,7 @@ export interface Manifest {
   readonly format: typeof MANIFEST_FORMAT;
   /** The ISO time of the snapshot. */
   readonly at: string;
-  /** The label of the source, for example `fleet-site-files`. */
+  /** The label of the source, for example `app-files`. */
   readonly label: string;
   /** The files, sorted by path. */
   readonly files: readonly FileEntry[];
