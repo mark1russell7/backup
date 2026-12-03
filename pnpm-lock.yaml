@@ -190,7 +190,7 @@ importers:
         version: 3.1.0
       '@mark1russell7/api-report':
         specifier: ^0.5.26
-        version: 0.5.32
+        version: 0.5.33
       '@mark1russell7/boundaries':
         specifier: ^0.4.0
         version: 0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)
@@ -198,8 +198,8 @@ importers:
         specifier: ^0.0.2
         version: 0.0.2
       '@mark1russell7/conventions':
-        specifier: ^0.63.0
-        version: 0.63.0
+        specifier: ^0.64.0
+        version: 0.64.0
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
@@ -583,8 +583,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/api-report@0.5.32':
-    resolution: {integrity: sha512-uapsRheGJ0WfFtnbZOOh43YS1tbvk7PlpYKDqOKlcru1yWW+/XlF5TiPUK4x/6V8qa+CdbqUtcbIszgvCvIthQ==}
+  '@mark1russell7/api-report@0.5.33':
+    resolution: {integrity: sha512-sKhOjKpOUH9FLblmTmv+6FKNbbvVc1cum7T4kLttgtIt12oVyibg7dNz90rMhxBcRbLYXRjeyg8a8yw1Ad1T3A==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -608,8 +608,8 @@ packages:
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.63.0':
-    resolution: {integrity: sha512-96Jd+YwKW7eq74DqcKUZDPkJ2Jtl6svC6H8f+BQSC2ZeYle3aj49X0G5GqgZKZz8Ke/2R58O5i2CAkqSOwmfNw==}
+  '@mark1russell7/conventions@0.64.0':
+    resolution: {integrity: sha512-xcXNmf0BR3pv6CXUgItpW+lJ6Fm8biGnqQI1t+csJjESRNi2O9tqDuKeyiBPvW4FxXOlRbgG8VTg9wMznR1fIw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -746,10 +746,6 @@ packages:
     resolution: {integrity: sha512-7OLktkqEkdnCQq/MkxVwZ87Ioni5xqPDNJicZApgRabQAjP0ZGeHR1o+cJWh01NEi92P+ia0rybLEsS2y2H7UA==}
     engines: {node: '>=22.12'}
     hasBin: true
-
-  '@mark1russell7/text@0.0.31':
-    resolution: {integrity: sha512-XjtlGeW7MNzNQ+440PMxcy5G6LQnTDPs8sVTZO3V8HZ4IsSJvTnSQuDfOMapS3CbJDIl6UtwawZRRcbLfhrzcA==}
-    engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.32':
     resolution: {integrity: sha512-4y7tHHvGDLDIOlhBj+WY0c0PuIPemCiE0wC4bTdjMokrXLHAt69urBLzodHNPOrMUu++fH+0n1o4BITgs3GpNg==}
@@ -2139,9 +2135,9 @@ snapshots:
       '@mark1russell7/quantity': 0.5.2
       '@mark1russell7/rigor-statistics': 0.2.36
 
-  '@mark1russell7/api-report@0.5.32':
+  '@mark1russell7/api-report@0.5.33':
     dependencies:
-      '@mark1russell7/conventions': 0.63.0
+      '@mark1russell7/conventions': 0.64.0
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2158,10 +2154,10 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.63.0':
+  '@mark1russell7/conventions@0.64.0':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
-      '@mark1russell7/text': 0.0.31
+      '@mark1russell7/text': 0.0.32
       yaml: 2.9.1
 
   '@mark1russell7/cue@2.1.5': {}
@@ -2225,8 +2221,6 @@ snapshots:
   '@mark1russell7/template-cli@0.1.15':
     dependencies:
       '@clack/prompts': 1.9.0
-
-  '@mark1russell7/text@0.0.31': {}
 
   '@mark1russell7/text@0.0.32': {}
 
