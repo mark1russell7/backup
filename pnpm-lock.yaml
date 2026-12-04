@@ -199,7 +199,7 @@ importers:
         version: 0.0.2
       '@mark1russell7/conventions':
         specifier: ^0.64.0
-        version: 0.64.2
+        version: 0.64.3
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
@@ -278,7 +278,7 @@ importers:
         version: 2.1.5
       '@mark1russell7/site-pages':
         specifier: ^0.8.8
-        version: 0.8.14
+        version: 0.8.16
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -608,8 +608,8 @@ packages:
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.64.2':
-    resolution: {integrity: sha512-t5gzRfCG1boeGa1tQWL/nQIj1GZSFnEYJSOd6HdAlRRYiVhkr81GNjwY+00W54zJ6SpDrqxXUOCp51nscUQf3w==}
+  '@mark1russell7/conventions@0.64.3':
+    resolution: {integrity: sha512-4wn5STdyC6L3FYA3n+41PyN9zh+kuEDLxh58x6FuZQn3frhJpjtnny+WL/zd756+ZVVI9+CaUNAcZ3rh2oQDUQ==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -632,6 +632,10 @@ packages:
 
   '@mark1russell7/optional@1.5.1':
     resolution: {integrity: sha512-UoxSaeYsIr1sf6KHFwdNZiweD9scysg0Gip5UD01qwcPjtQz+9q6sUahY0UESVJCljrhTQJTOQFT449VWVrXDQ==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/optional@1.6.0':
+    resolution: {integrity: sha512-IODICW4PK5rOYNA0WOOhHEWsjauGbEk95zBcq8jJdidoCmzQbORTvOXF2P8YiRW0gaQf2LndeBm5k2lrWc9zKg==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/quantity@0.4.8':
@@ -728,10 +732,18 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.14':
-    resolution: {integrity: sha512-anPTKTWBR/jkgwkZnXGSEPkMyy+fEzKnridy4ztaRR4M2TOdFmpC35VZc4xQSVbVuFSjztDCkpt9HE7ltoevNw==}
+  '@mark1russell7/site-pages@0.8.16':
+    resolution: {integrity: sha512-n0gTChV2U1fAxbJFVF3y27MSMVBoqDO56T5VxtuwXPLAnOGdRBXYlDy9x/HADYHMHzKbZZR4TJl4phmXHEDvdA==}
     engines: {node: '>=22'}
     hasBin: true
+    peerDependencies:
+      '@types/react': ^19.0.0
+      react: ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
+        optional: true
 
   '@mark1russell7/sqlite@0.3.12':
     resolution: {integrity: sha512-LANgtuaGCvL1VGbU61F51sgd3ytmqrgMN3pSihPs5EdD1xq93te7rPllmyPV9mH7QetUabHlcVVUZsf+Ju98cA==}
@@ -2137,7 +2149,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.33':
     dependencies:
-      '@mark1russell7/conventions': 0.64.2
+      '@mark1russell7/conventions': 0.64.3
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2154,7 +2166,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.64.2':
+  '@mark1russell7/conventions@0.64.3':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.32
@@ -2169,6 +2181,8 @@ snapshots:
   '@mark1russell7/files@0.0.8': {}
 
   '@mark1russell7/optional@1.5.1': {}
+
+  '@mark1russell7/optional@1.6.0': {}
 
   '@mark1russell7/quantity@0.4.8':
     dependencies:
@@ -2207,8 +2221,9 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
 
-  '@mark1russell7/site-pages@0.8.14':
+  '@mark1russell7/site-pages@0.8.16':
     dependencies:
+      '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.36
 
   '@mark1russell7/sqlite@0.3.12': {}
