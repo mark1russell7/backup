@@ -30,7 +30,7 @@
     "@mark1russell7/conventions": "^0.64.0",
     "@mark1russell7/cue": "^2.0.0",
     "@mark1russell7/service": "^0.9.3",
-    "@mark1russell7/ste-lint": "^0.10.0",
+    "@mark1russell7/ste-lint": "^0.11.0",
     "@mark1russell7/template-cli": "^0.1.13",
     "@mark1russell7/text": "^0.0.33",
     "@swc/core": "^1.15.0",
