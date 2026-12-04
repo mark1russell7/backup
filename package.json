@@ -32,7 +32,7 @@
     "@mark1russell7/service": "^0.9.3",
     "@mark1russell7/ste-lint": "^0.10.0",
     "@mark1russell7/template-cli": "^0.1.13",
-    "@mark1russell7/text": "^0.0.32",
+    "@mark1russell7/text": "^0.0.33",
     "@swc/core": "^1.15.0",
     "@types/node": "^26.6.5",
     "dependency-cruiser": "^18.7.0",
