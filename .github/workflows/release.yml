@@ -74,7 +74,7 @@ jobs:
   # changed after that run gives a no, and the gates start.
   tree:
     name: Tree
-    uses: mark1russell7/template/.github/workflows/reusable-release-tree.yml@b35d7c01e421a3a221eee8e80020f41d2dad16ad # main
+    uses: mark1russell7/template/.github/workflows/reusable-release-tree.yml@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
     permissions:
       actions: read
       contents: read
@@ -99,7 +99,7 @@ jobs:
     if: >-
       ${{ !cancelled() && (needs.verify.result == 'success'
       || (needs.verify.result == 'skipped' && needs.tree.result == 'success' && needs.tree.outputs.verified == 'true')) }}
-    uses: mark1russell7/template/.github/workflows/reusable-release-build.yml@b35d7c01e421a3a221eee8e80020f41d2dad16ad # main
+    uses: mark1russell7/template/.github/workflows/reusable-release-build.yml@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
     permissions:
       contents: read
 
@@ -109,7 +109,7 @@ jobs:
     name: Version pull request
     needs: build
     if: ${{ !cancelled() && needs.build.result == 'success' && (needs.build.outputs.mode == 'version' || needs.build.outputs.drift != '') }}
-    uses: mark1russell7/template/.github/workflows/reusable-release-version.yml@b35d7c01e421a3a221eee8e80020f41d2dad16ad # main
+    uses: mark1russell7/template/.github/workflows/reusable-release-version.yml@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
     permissions:
       # The branch changeset-release/main and the pull request
       contents: write
@@ -144,14 +144,14 @@ jobs:
       # the pin. Renovate does not move it: the release session moves it at a quiet time, because a
       # workflow change between a version merge and its tag job makes GitHub refuse the tag (HTTP 403).
       - id: publish
-        uses: mark1russell7/template/.github/actions/npm-publish@b35d7c01e421a3a221eee8e80020f41d2dad16ad # main
+        uses: mark1russell7/template/.github/actions/npm-publish@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
 
   tag:
     name: Git tag and GitHub release
     needs: [build, publish]
     # Also after a failed publish: each version that it published before the failure gets its tag.
     if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.mode != 'version' }}
-    uses: mark1russell7/template/.github/workflows/reusable-release-tag.yml@b35d7c01e421a3a221eee8e80020f41d2dad16ad # main
+    uses: mark1russell7/template/.github/workflows/reusable-release-tag.yml@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
     permissions:
       contents: write
     with:
