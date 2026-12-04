@@ -278,7 +278,7 @@ importers:
         version: 2.1.5
       '@mark1russell7/site-pages':
         specifier: ^0.9.0
-        version: 0.9.0
+        version: 0.9.1
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -732,8 +732,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.9.0':
-    resolution: {integrity: sha512-/FbG4hFcsP7cOOcI6DUePpL/EzngMTy7P7EvoNyeIaBaOnt1dvSrvkvt4AB37vX6o3PoYVE69MB/tVS5jrpyAw==}
+  '@mark1russell7/site-pages@0.9.1':
+    resolution: {integrity: sha512-nu/UfL18pL90AcEnPb1NdtG64qOZGyTE5w7tCg4i6R9RMqkaAn4tGfyxAaK/PX1iMSpELN1Bp3VSPnVFBhEFoQ==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -2225,11 +2225,12 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
 
-  '@mark1russell7/site-pages@0.9.0':
+  '@mark1russell7/site-pages@0.9.1':
     dependencies:
+      '@mark1russell7/files': 0.0.12
       '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.36
-      '@mark1russell7/text': 0.0.32
+      '@mark1russell7/text': 0.0.33
 
   '@mark1russell7/sqlite@0.3.12': {}
 
