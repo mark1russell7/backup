@@ -70,6 +70,6 @@
   "dependencies": {
     "@mark1russell7/files": "^0.0.8",
     "@mark1russell7/rigor-generators": "^0.2.9",
-    "polite-crawler": "^0.7.14"
+    "polite-crawler": "^0.8.0"
   }
 }
