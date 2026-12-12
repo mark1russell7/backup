@@ -278,7 +278,7 @@ importers:
         version: 2.1.5
       '@mark1russell7/site-pages':
         specifier: ^0.9.0
-        version: 0.9.4
+        version: 0.9.5
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -732,8 +732,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.9.4':
-    resolution: {integrity: sha512-XqzxAAV5v6fwp60Sg8TZGd91UCiHTFr9GgRN68E/D0pzPFJGdTf3N9rtdRPCs06vhfjf9wKWt3fSL/BTkOy4uw==}
+  '@mark1russell7/site-pages@0.9.5':
+    resolution: {integrity: sha512-aVzKE7pC+n9Tj5/ebpzDuvzNtDQJNtKKrrDezSmWu29UYmcFmsrPBgtFoYUm1pvk/g1SkmL0o2B67MHrAiWVSw==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -1290,6 +1290,7 @@ packages:
   dts-resolver@3.0.0:
     resolution: {integrity: sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q==}
     engines: {node: ^22.18.0 || >=24.0.0}
+    deprecated: 'Deprecated: oxc-resolver now has a built-in .d.ts resolver. Use ResolverFactory#resolveDtsSync from oxc-resolver >= 11.25.0 instead. See https://github.com/sxzz/dts-resolver#migration'
     peerDependencies:
       oxc-resolver: '>=11.0.0'
     peerDependenciesMeta:
@@ -2223,7 +2224,7 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
 
-  '@mark1russell7/site-pages@0.9.4':
+  '@mark1russell7/site-pages@0.9.5':
     dependencies:
       '@mark1russell7/files': 0.0.13
       '@mark1russell7/optional': 1.7.0
