@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   queue:
-    uses: mark1russell7/template/.github/workflows/reusable-queue.yml@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+    uses: mark1russell7/template/.github/workflows/reusable-queue.yml@97e6072556859691d529b1d8ad7b52d7227e1eda # main
     permissions:
       contents: write
       pull-requests: write
