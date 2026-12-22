@@ -18,6 +18,8 @@ export type BackupErrorCode =
   | "missing"
   /** A key for encryption does not have 32 bytes. */
   | "bad-secret"
+  /** The retention rules or the time of a snapshot are not good. */
+  | "bad-rule"
   /** A remote store gave an error answer, for example an HTTP status of 403 or 500 from the S3 API. */
   | "store";
 

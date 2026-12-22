@@ -239,6 +239,9 @@ importers:
 
   packages/backup:
     dependencies:
+      '@mark1russell7/algebra':
+        specifier: ^0.9.18
+        version: 0.9.18
       '@mark1russell7/files':
         specifier: ^0.0.8
         version: 0.0.8
