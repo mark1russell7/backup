@@ -202,13 +202,13 @@ importers:
         version: 0.70.1
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.6
+        version: 2.1.7
       '@mark1russell7/service':
         specifier: ^0.9.3
         version: 0.9.4(@opentelemetry/api@1.10.0)
       '@mark1russell7/ste-lint':
         specifier: ^0.12.0
-        version: 0.12.1
+        version: 0.12.2
       '@mark1russell7/template-cli':
         specifier: ^0.1.13
         version: 0.1.18
@@ -243,8 +243,8 @@ importers:
         specifier: ^0.9.18
         version: 0.9.18
       '@mark1russell7/files':
-        specifier: ^0.0.8
-        version: 0.0.8
+        specifier: ^0.0.13
+        version: 0.0.13
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.9
         version: 0.2.10
@@ -254,7 +254,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.6
+        version: 2.1.7
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -278,7 +278,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.6
+        version: 2.1.7
       '@mark1russell7/site-pages':
         specifier: ^0.9.0
         version: 0.9.9
@@ -620,8 +620,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@2.1.6':
-    resolution: {integrity: sha512-msYQ8yMDaI0Q0sRPPpy+uzvZvXNaBbddbvkKtfTCFcklVdfgDFzjuIynbI0OQpJwZrmrnNT/vm20mYnf0bOCPg==}
+  '@mark1russell7/cue@2.1.7':
+    resolution: {integrity: sha512-DkiJOy9psB9Hw0q29zBk3tiyVG6ctBPl628+DCb6emBs0BUzBQ80Cg5rGQHNWV0D/wyswHCBQetF4ZAuiTJRLw==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -631,10 +631,6 @@ packages:
 
   '@mark1russell7/files@0.0.3':
     resolution: {integrity: sha512-FiiKK/sAbp39ypGv+2XzYRc+s911pdCtu97UQ4LiKmQKHjqPiyocGO48r2YObucxUkQhnm9mCdkiQxW6rFjiAg==}
-    engines: {node: '>=22'}
-
-  '@mark1russell7/files@0.0.8':
-    resolution: {integrity: sha512-buuW544CdVJxxWQUb3fsTC7SxgbxGR9z8yw+KofMWm8x8Rms4bT003bOpk95Ue8wzGvzQfp9vDhuJ/cbzzfaBw==}
     engines: {node: '>=22'}
 
   '@mark1russell7/integer@0.1.2':
@@ -756,8 +752,8 @@ packages:
     resolution: {integrity: sha512-LANgtuaGCvL1VGbU61F51sgd3ytmqrgMN3pSihPs5EdD1xq93te7rPllmyPV9mH7QetUabHlcVVUZsf+Ju98cA==}
     engines: {node: '>=22.13'}
 
-  '@mark1russell7/ste-lint@0.12.1':
-    resolution: {integrity: sha512-wu4/cj7h8QAHn7LjdPxe5LbYubAfjlundRz5YCkqFmrMNWS8nShjaK0gPuqnlZoRUF9TRBXCduDUzljLfrPYrw==}
+  '@mark1russell7/ste-lint@0.12.2':
+    resolution: {integrity: sha512-dBS4IZ8ZLDyY1W52TBBU2vAClvhIIJleGgfoiW+wp29khWpLiBQAFDZ4iIz9N85h/sZr8EVQ3dC6VEO2KFQnBA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2191,13 +2187,11 @@ snapshots:
       acorn: 8.19.2
       yaml: 2.9.1
 
-  '@mark1russell7/cue@2.1.6': {}
+  '@mark1russell7/cue@2.1.7': {}
 
   '@mark1russell7/files@0.0.13': {}
 
   '@mark1russell7/files@0.0.3': {}
-
-  '@mark1russell7/files@0.0.8': {}
 
   '@mark1russell7/integer@0.1.2': {}
 
@@ -2255,7 +2249,7 @@ snapshots:
 
   '@mark1russell7/sqlite@0.3.12': {}
 
-  '@mark1russell7/ste-lint@0.12.1':
+  '@mark1russell7/ste-lint@0.12.2':
     dependencies:
       '@babel/parser': 7.29.21
       '@mark1russell7/files': 0.0.13
