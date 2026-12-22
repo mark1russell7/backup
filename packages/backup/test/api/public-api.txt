@@ -65,6 +65,7 @@ replicate: build/verify.d.ts#replicate
 restoreFiles: build/snapshot.d.ts#restoreFiles
 s3Bytes: build/s3.d.ts#s3Bytes
 sealCodec: build/seal.d.ts#sealCodec
+snapshotBytes: build/snapshot-bytes.d.ts#snapshotBytes
 snapshotFolder: build/snapshot.d.ts#snapshotFolder
 snapshotName: build/manifest.d.ts#snapshotName
 verifyManifest: build/verify.d.ts#verifyManifest
@@ -175,7 +176,7 @@ export declare class BackupError extends Error {
 }
 
 ### build/errors.d.ts#BackupErrorCode
-export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "store";
+export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "store";
 
 ### build/folder.d.ts#FOLDER_TEMP
 export declare const FOLDER_TEMP = ".tmp";
@@ -290,6 +291,9 @@ export declare const SEAL_TAG_BYTES = 16;
 
 ### build/seal.d.ts#sealCodec
 export declare function sealCodec(secret: Uint8Array): Promise<BlobCodec>;
+
+### build/snapshot-bytes.d.ts#snapshotBytes
+export declare function snapshotBytes(store: BlobStore, manifest: Manifest): ByteStore;
 
 ### build/snapshot.d.ts#RestoreOptions
 export interface RestoreOptions {

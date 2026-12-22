@@ -6,6 +6,7 @@ Content-addressed backups. The id of a blob is the SHA-256 of its bytes, so a co
 - A blob store keeps blobs and refs over a byte store. The plain codec keeps the bytes as they are. The sealed codec encrypts each blob and each ref with AES-256-GCM.
 - A file goes to a store as chunks of a fixed size. The id of the file is the SHA-256 of all its bytes.
 - A snapshot keeps the files of a folder, then its manifest. Thus each manifest in a store has all its chunks.
+- `snapshotBytes` opens a snapshot as a byte store that only reads, with no restore to a folder.
 - The verify check tells each chunk that is missing or bad. The replication copies the snapshots to a second store.
 
 ```ts
@@ -18,5 +19,16 @@ const remote = blobStore(bucket, await sealCodec(key)); // key: 32 bytes, an inp
 await replicate(local, remote);
 const { problems } = await verifyManifest(remote, manifest);
 ```
+
+A snapshot is also a byte store. The key of a file is its path in the manifest:
+
+```ts
+import { readManifest, snapshotBytes } from "@mark1russell7/backup";
+
+const files = snapshotBytes(remote, await readManifest(remote, name));
+const bytes = await files.get("photos/2026/a.png"); // each chunk and the whole file are checked
+```
+
+`put` and `delete` cause a `BackupError` with the code `read-only`. A path that is not a key of a byte store, for example a path with a space, is not in the view.
 
 The key of the sealed codec and the key of the bucket are inputs. The package does not make or keep a key.

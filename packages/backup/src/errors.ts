@@ -18,6 +18,8 @@ export type BackupErrorCode =
   | "missing"
   /** A key for encryption does not have 32 bytes. */
   | "bad-secret"
+  /** A write to a store that only reads, for example the view of a snapshot. */
+  | "read-only"
   /** A remote store gave an error answer, for example an HTTP status of 403 or 500 from the S3 API. */
   | "store";
 
