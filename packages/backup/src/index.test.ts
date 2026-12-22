@@ -336,6 +336,57 @@ describe("the replication to a second store", () => {
   });
 });
 
+describe("the gate of a target store", () => {
+  /** A store that records each call of a method of its byte store. */
+  const watched = (label: string): { readonly calls: string[]; readonly bytes: ByteStore } => {
+    const calls: string[] = [];
+    const bytes = new Proxy(memoryBytes(label), {
+      get(target, name) {
+        const value: unknown = Reflect.get(target, name);
+        if (typeof value !== "function") return value;
+        return (...args: unknown[]): unknown => {
+          calls.push(String(name));
+          return Reflect.apply(value, target, args);
+        };
+      },
+    });
+    return { calls, bytes };
+  };
+  const refused = Object.assign(new Error("the host has machine check lines"), { code: "HOST_REFUSED" });
+
+  it("copies nothing to a refused store, does not read it, and gives the error of the gate", async () => {
+    const root = join(dir, "source");
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "f"), "file one");
+    const local = blobStore(memoryBytes());
+    await snapshotFolder(local, { root, label: "site" });
+    const { calls, bytes } = watched("host-b");
+    const target = blobStore(bytes);
+    const asked: string[] = [];
+    const admit = async (name: string): Promise<void> => {
+      asked.push(name);
+      throw refused;
+    };
+    await expect(replicate(local, target, { admit })).rejects.toBe(refused);
+    await expect(snapshotFolder(target, { root, label: "site", admit })).rejects.toBe(refused);
+    expect(calls).toEqual([]);
+    expect(asked).toEqual(["plain:host-b", "plain:host-b"]);
+  });
+
+  it("asks one time for each copy, and copies to a store that passes", async () => {
+    const root = join(dir, "source");
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, "f"), "file one");
+    await writeFile(join(root, "g"), "file two");
+    const asked: string[] = [];
+    const admit = (name: string): void => void asked.push(name);
+    const local = blobStore(memoryBytes("host-a"));
+    const { name } = await snapshotFolder(local, { root, label: "site", admit });
+    expect(await replicate(local, blobStore(memoryBytes("host-b")), { admit })).toEqual({ snapshots: [name], chunks: 2, bytes: 16 });
+    expect(asked).toEqual(["plain:host-a", "plain:host-b"]);
+  });
+});
+
 describe("the byte store of the S3 API", () => {
   const make = () => {
     const model = s3Model(S3.endpoint, S3.bucket, S3.region, S3.credentials);
