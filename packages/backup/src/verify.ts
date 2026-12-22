@@ -4,7 +4,7 @@
  * The replication copies the snapshots of one store to a second store: the chunks first, then the manifest.
  */
 
-import type { BlobStore } from "./blobs.ts";
+import type { AdmitTarget, BlobStore } from "./blobs.ts";
 import { BackupError } from "./errors.ts";
 import { type Manifest, listSnapshots, manifestBytes, readManifest } from "./manifest.ts";
 
@@ -54,6 +54,8 @@ export async function verifyManifest(store: BlobStore, manifest: Manifest, optio
 export interface ReplicateOptions {
   /** The label of the source of the snapshots to copy. The default is each source. */
   readonly label?: string;
+  /** The gate of the second store. When it throws, the store gets no byte. The default admits each store. */
+  readonly admit?: AdmitTarget;
 }
 
 /** The result of a replication. */
@@ -69,6 +71,7 @@ export interface ReplicateResult {
  * Thus a manifest in `to` always has its chunks, also after a stop in the middle. The stores can have different codecs.
  */
 export async function replicate(from: BlobStore, to: BlobStore, options: ReplicateOptions = {}): Promise<ReplicateResult> {
+  await options.admit?.(to.label);
   const have = new Set(await listSnapshots(to, options.label));
   const copied: string[] = [];
   let chunks = 0;

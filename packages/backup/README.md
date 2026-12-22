@@ -38,3 +38,18 @@ const { kept, removed, blobs, unread } = await pruneSnapshots(local, { label: "d
 - `retentionPlan` gives the plan for a list of names and times, with no store.
 
 The key of the sealed codec and the key of the bucket are inputs. The package does not make or keep a key.
+
+## The gate of a target
+
+A host with bad memory damages each copy that it gets. Give `replicate` or `snapshotFolder` a function `admit` that throws for such a host.
+
+```ts
+await replicate(local, remote, {
+  admit: async (target) => {
+    // Your check of the host of the store: it throws, or it returns nothing.
+    await checkHost(target);
+  },
+});
+```
+
+The function gets the label of the store, one time, before the first read or write of the store. When it throws, the copy stops with that error and the store gets no byte.

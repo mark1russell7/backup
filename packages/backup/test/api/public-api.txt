@@ -6,6 +6,7 @@
 
 ## . (build/index.d.ts): names
 
+type AdmitTarget: build/blobs.d.ts#AdmitTarget
 BLOB_ID: build/ids.d.ts#BLOB_ID
 BLOB_PREFIX: build/blobs.d.ts#BLOB_PREFIX
 BackupError: build/errors.d.ts#BackupError
@@ -80,6 +81,9 @@ snapshotName: build/manifest.d.ts#snapshotName
 verifyManifest: build/verify.d.ts#verifyManifest
 
 ## Declarations
+
+### build/blobs.d.ts#AdmitTarget
+export type AdmitTarget = (target: string) => void | Promise<void>;
 
 ### build/blobs.d.ts#BLOB_PREFIX
 export declare const BLOB_PREFIX = "blobs/";
@@ -372,6 +376,7 @@ export interface SnapshotOptions {
   readonly ignore?: readonly string[];
   readonly at?: Date;
   readonly chunkBytes?: number;
+  readonly admit?: AdmitTarget;
 }
 
 ### build/snapshot.d.ts#SnapshotResult
@@ -392,6 +397,7 @@ export declare function snapshotFolder(store: BlobStore, options: SnapshotOption
 ### build/verify.d.ts#ReplicateOptions
 export interface ReplicateOptions {
   readonly label?: string;
+  readonly admit?: AdmitTarget;
 }
 
 ### build/verify.d.ts#ReplicateResult
