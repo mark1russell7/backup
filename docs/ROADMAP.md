@@ -14,6 +14,6 @@ This file is the plan of backup. The Status page of the site reads it, and the t
 | R8 | Retries of the S3 store | open | A retry with backoff for an answer of 429, 500 or 503, from `@mark1russell7/service`. Today a caller starts the operation again. |
 | R9 | The sweep of lost blobs | open | A copy that stops before its manifest leaves blobs that no manifest names. A sweep finds and removes them, when no copy is in progress. |
 | R10 | The mirror to an SSH host | done | `sshBytes` keeps a store on an SSH host with no installed package. `mirrorBytes` copies a sealed store with no key, continues after a cut, reports each failure and checks the hashes of both sides. |
-| R11 | The procedures | open | `@procedures/backup`: the list of the stores, the mirror and the hash check as typed calls, with a command line. |
+| R11 | The procedures | done | `@procedures/backup`: the list of the stores, the mirror and the hash check as typed calls, with a command line. The first npm publish is open. |
 | R12 | A check against a real SSH server | open | A CI job starts an SSH server in a container and runs the tests of the SSH store against it. Today the tests start the program of the host in a local shell. |
 | R13 | The speed and the capacity of a mirror | open | A speed gate of the hash and the copy in `rigor-bench`, and a mutation test job in CI. |

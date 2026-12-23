@@ -173,6 +173,17 @@ async function compareKey(from: ByteStore, to: ByteStore, key: string, options: 
   return [{ key, state: "different" }];
 }
 
+/** This function writes the log record of one problem of a hash check. */
+function logProblem({ key, state, side, message }: CompareProblem): void {
+  log.warn("the hash check found a problem", {
+    [OPERATION_ATTRIBUTE]: "compare",
+    [OBJECT_ATTRIBUTE]: key,
+    "backup.state": state,
+    ...(side === undefined ? {} : { "backup.side": side }),
+    ...(message === undefined ? {} : { "error.message": message }),
+  });
+}
+
 async function compareKeys(from: ByteStore, to: ByteStore, keys: readonly string[], options: CompareOptions): Promise<CompareReport> {
   const problems: CompareProblem[] = [];
   let same = 0;
@@ -180,6 +191,7 @@ async function compareKeys(from: ByteStore, to: ByteStore, keys: readonly string
   for (const key of keys) {
     options.signal?.throwIfAborted();
     // A host that does not answer does not answer the next key either, and each question waits for all its tries.
+    // The report has each of these keys, and the log has only the first one.
     if (silent !== undefined) {
       problems.push({ ...silent, key });
       continue;
@@ -187,16 +199,8 @@ async function compareKeys(from: ByteStore, to: ByteStore, keys: readonly string
     const found = await compareKey(from, to, key, options);
     if (found.length === 0) same += 1;
     problems.push(...found);
+    found.forEach(logProblem);
     silent = found.find(({ code }) => code === "unreachable");
-  }
-  for (const { key, state, side, message } of problems) {
-    log.warn("the hash check found a problem", {
-      [OPERATION_ATTRIBUTE]: "compare",
-      [OBJECT_ATTRIBUTE]: key,
-      "backup.state": state,
-      ...(side === undefined ? {} : { "backup.side": side }),
-      ...(message === undefined ? {} : { "error.message": message }),
-    });
   }
   return { from: from.label, to: to.label, keys: keys.length, same, problems, ok: problems.length === 0 };
 }
@@ -208,13 +212,17 @@ async function compareKeys(from: ByteStore, to: ByteStore, keys: readonly string
  * @throws The error of a store that does not give its list, because then the check examined nothing.
  */
 export async function compareBytes(from: ByteStore, to: ByteStore, options: CompareOptions = {}): Promise<CompareReport> {
-  return observed({ operation: "compare", attributes: { "backup.from": from.label, "backup.to": to.label } }, async (span) => {
+  const attributes = { "backup.from": from.label, "backup.to": to.label };
+  return observed({ operation: "compare", attributes }, async (span) => {
     const select = options.select ?? (() => true);
     const have = await listKeys(from, select);
     const keys = new Set(have);
     for (const key of await listKeys(to, select)) if (options.extra !== true || have.has(key)) keys.add(key);
     const report = await compareKeys(from, to, [...keys].sort(), options);
-    span.setAttributes({ "backup.keys": report.keys, "backup.problems": report.problems.length });
+    const counts = { "backup.keys": report.keys, "backup.problems": report.problems.length, "backup.ok": report.ok };
+    span.setAttributes(counts);
+    if (report.ok) log.info("the two sides have the same bytes", { ...attributes, ...counts });
+    else log.warn("the two sides do not have the same bytes", { ...attributes, ...counts });
     return report;
   });
 }

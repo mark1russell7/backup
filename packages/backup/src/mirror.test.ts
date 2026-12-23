@@ -258,6 +258,16 @@ describe("the telemetry", () => {
     expect(record?.spanContext?.traceId).toBe(root?.spanContext().traceId);
   });
 
+  it("records each problem of a hash check one time, and a host that does not answer only one time", async () => {
+    const from = await filled(KEYS);
+    await compareBytes(from, await filled({ ...KEYS, "refs/head": "old" }, "to"));
+    expect((await capture.logRecords()).map((record) => record.body)).toEqual(["the hash check found a problem", "the two sides do not have the same bytes"]);
+    await capture.reset();
+    const silent = with_(await filled(KEYS, "to"), { sha256: () => Promise.reject(new BackupError("unreachable", "no host")) });
+    expect((await compareBytes(from, silent)).problems).toHaveLength(4);
+    expect(await capture.logRecords()).toHaveLength(2);
+  });
+
   it("records each new try and each failure in the trace", async () => {
     let starts = 0;
     const local = localHost(dir);
