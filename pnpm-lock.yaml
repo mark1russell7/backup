@@ -193,7 +193,7 @@ importers:
         version: 0.5.40
       '@mark1russell7/boundaries':
         specifier: ^0.4.0
-        version: 0.4.1(@swc/core@1.16.32)(dependency-cruiser@18.9.1)
+        version: 0.4.2(@swc/core@1.16.32)(dependency-cruiser@18.9.1)
       '@mark1russell7/code-shape':
         specifier: ^0.0.3
         version: 0.0.3
@@ -202,7 +202,7 @@ importers:
         version: 0.70.1
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.7
+        version: 2.1.8
       '@mark1russell7/service':
         specifier: ^0.9.3
         version: 0.9.4(@opentelemetry/api@1.10.0)
@@ -210,11 +210,11 @@ importers:
         specifier: ^0.12.0
         version: 0.12.2
       '@mark1russell7/template-cli':
-        specifier: ^0.1.13
-        version: 0.1.18
+        specifier: ^0.2.0
+        version: 0.2.0
       '@mark1russell7/text':
-        specifier: ^0.0.43
-        version: 0.0.43
+        specifier: ^0.0.46
+        version: 0.0.46
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.32
@@ -243,8 +243,8 @@ importers:
         specifier: ^0.9.18
         version: 0.9.18
       '@mark1russell7/files':
-        specifier: ^0.0.13
-        version: 0.0.13
+        specifier: ^0.0.14
+        version: 0.0.14
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.9
         version: 0.2.10
@@ -254,7 +254,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.7
+        version: 2.1.8
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.12
@@ -278,7 +278,7 @@ importers:
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
-        version: 2.1.7
+        version: 2.1.8
       '@mark1russell7/site-pages':
         specifier: ^0.9.0
         version: 0.9.9
@@ -591,8 +591,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/boundaries@0.4.1':
-    resolution: {integrity: sha512-OJN9sf3ebeAI2Z8/7CRka+TgEIq9laKgwTUAQ5sKwbXRNSfhdimnLqShNzucpxbpUlhMH47jMrnxLXN9Mkp2Og==}
+  '@mark1russell7/boundaries@0.4.2':
+    resolution: {integrity: sha512-Ab3jef3DkSMbytYwQ3HdM4HL9kuizeoqytYlzF9GRBwrtR3G0lNLQ2Gf+gf5mUI7ZLxmPxzUpExWJkCa/vO4lw==}
     engines: {node: '>=22'}
     peerDependencies:
       '@swc/core': ^1.10.0
@@ -620,13 +620,17 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/cue@2.1.7':
-    resolution: {integrity: sha512-DkiJOy9psB9Hw0q29zBk3tiyVG6ctBPl628+DCb6emBs0BUzBQ80Cg5rGQHNWV0D/wyswHCBQetF4ZAuiTJRLw==}
+  '@mark1russell7/cue@2.1.8':
+    resolution: {integrity: sha512-faMot0gtHuIiAF8oAOlb9zGN2Aggks3oyqqu5zWZ4UycMoXAr5xElol8S7TH1fgSYImP+PyZND/6G+jrU3p6iQ==}
     engines: {node: '>=22'}
     hasBin: true
 
   '@mark1russell7/files@0.0.13':
     resolution: {integrity: sha512-i43ZLUa2jfIqz3FHm89S226usUWvgQ2dw7Vf58oGifLDNOWdOZAJ7H6ULKeYPpZItKJQkLn97RKxfC53QTZw9w==}
+    engines: {node: '>=22'}
+
+  '@mark1russell7/files@0.0.14':
+    resolution: {integrity: sha512-CZ+hdhK4xfeOgVvzt3e/THNBblSlzMNWMLOYn+tGPa8zycTZ1mZenVP7HMbFwaJDOnd4/x3toFjyHAzxbIn//Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/files@0.0.3':
@@ -757,8 +761,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/template-cli@0.1.18':
-    resolution: {integrity: sha512-dFltiepqFAoaK5gOKtUM6ACQV35q0DL5qRcmSyAkDlT256IqGtrKWMYb2abwvWw1LiBCAUuZA8qiRlhxJMOUqg==}
+  '@mark1russell7/template-cli@0.2.0':
+    resolution: {integrity: sha512-Jyrbf3BslsR3O4UI08ccTOL65+AO/GJxCcn25oK87WcPJpSxxr+nT38WpYaClQS7dxpuPjff4wIsjkXd5BpveQ==}
     engines: {node: '>=22.12'}
     hasBin: true
 
@@ -770,8 +774,8 @@ packages:
     resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.0.43':
-    resolution: {integrity: sha512-S40DLoVykNVrHJKg+04EfYmDmQHGb+5C1k0Y0mF7uwuyf0M9q5jFEAsiWeU57DWJXm/mZvHM9nUMIP+372/qUw==}
+  '@mark1russell7/text@0.0.46':
+    resolution: {integrity: sha512-meBFhrB23kNpmwZ8Dbg+UG2wTdobeOIRxfQZ4cn4Jki33DIhYithx3qEWkyQyWtTorNcUUVBghcqhsyOQ/Cirw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -2163,7 +2167,7 @@ snapshots:
     dependencies:
       '@mark1russell7/conventions': 0.70.1
 
-  '@mark1russell7/boundaries@0.4.1(@swc/core@1.16.32)(dependency-cruiser@18.9.1)':
+  '@mark1russell7/boundaries@0.4.2(@swc/core@1.16.32)(dependency-cruiser@18.9.1)':
     optionalDependencies:
       '@swc/core': 1.16.32
       dependency-cruiser: 18.9.1
@@ -2187,9 +2191,11 @@ snapshots:
       acorn: 8.19.2
       yaml: 2.9.1
 
-  '@mark1russell7/cue@2.1.7': {}
+  '@mark1russell7/cue@2.1.8': {}
 
   '@mark1russell7/files@0.0.13': {}
+
+  '@mark1russell7/files@0.0.14': {}
 
   '@mark1russell7/files@0.0.3': {}
 
@@ -2255,7 +2261,7 @@ snapshots:
       '@mark1russell7/files': 0.0.13
       js-tokens: 10.0.3
 
-  '@mark1russell7/template-cli@0.1.18':
+  '@mark1russell7/template-cli@0.2.0':
     dependencies:
       '@clack/prompts': 1.9.0
 
@@ -2263,7 +2269,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.40': {}
 
-  '@mark1russell7/text@0.0.43': {}
+  '@mark1russell7/text@0.0.46': {}
 
   '@mark1russell7/text@0.0.6': {}
 
