@@ -20,6 +20,8 @@ export type BackupErrorCode =
   | "bad-secret"
   /** A write to a store that only reads, for example the view of a snapshot. */
   | "read-only"
+  /** The retention rules or the time of a snapshot are not good. */
+  | "bad-rule"
   /** A remote store gave an error answer, for example an HTTP status of 403 or 500 from the S3 API. */
   | "store";
 

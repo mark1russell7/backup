@@ -73,6 +73,12 @@ export interface BlobStore {
   readonly refs: RefStore;
 }
 
+/**
+ * The gate of a target store. The copy functions call it one time with the label of the store, before they read or write the store.
+ * When it throws or rejects, the copy stops with that error and the store gets no byte. For example, it refuses a host with bad memory.
+ */
+export type AdmitTarget = (target: string) => void | Promise<void>;
+
 /** This function makes a blob store over the byte store, with the codec. The default codec keeps the bytes as they are. */
 export function blobStore(bytes: ByteStore, codec: BlobCodec = plainCodec): BlobStore {
   const keyOf = async (id: string): Promise<string> => {

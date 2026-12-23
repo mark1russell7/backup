@@ -6,6 +6,7 @@
 
 ## . (build/index.d.ts): names
 
+type AdmitTarget: build/blobs.d.ts#AdmitTarget
 BLOB_ID: build/ids.d.ts#BLOB_ID
 BLOB_PREFIX: build/blobs.d.ts#BLOB_PREFIX
 BackupError: build/errors.d.ts#BackupError
@@ -20,12 +21,19 @@ FOLDER_TEMP: build/folder.d.ts#FOLDER_TEMP
 type FileEntry: build/manifest.d.ts#FileEntry
 MANIFEST_FORMAT: build/manifest.d.ts#MANIFEST_FORMAT
 type Manifest: build/manifest.d.ts#Manifest
+type PruneOptions: build/retention.d.ts#PruneOptions
+type PruneResult: build/retention.d.ts#PruneResult
 type PutResult: build/chunks.d.ts#PutResult
 REF_PREFIX: build/blobs.d.ts#REF_PREFIX
+RETENTION_COUNTS: build/retention.d.ts#RETENTION_COUNTS
 type RefStore: build/blobs.d.ts#RefStore
 type ReplicateOptions: build/verify.d.ts#ReplicateOptions
 type ReplicateResult: build/verify.d.ts#ReplicateResult
 type RestoreOptions: build/snapshot.d.ts#RestoreOptions
+type RetentionCount: build/retention.d.ts#RetentionCount
+type RetentionPlan: build/retention.d.ts#RetentionPlan
+type RetentionRules: build/retention.d.ts#RetentionRules
+type RetentionSnapshot: build/retention.d.ts#RetentionSnapshot
 type S3Answer: build/s3.d.ts#S3Answer
 type S3Fetch: build/s3.d.ts#S3Fetch
 type S3Options: build/s3.d.ts#S3Options
@@ -58,11 +66,14 @@ memoryBytes: build/bytes.d.ts#memoryBytes
 parseListAnswer: build/s3.d.ts#parseListAnswer
 parseManifest: build/manifest.d.ts#parseManifest
 plainCodec: build/blobs.d.ts#plainCodec
+pruneSnapshots: build/retention.d.ts#pruneSnapshots
 putChunks: build/chunks.d.ts#putChunks
 readChunks: build/chunks.d.ts#readChunks
 readManifest: build/manifest.d.ts#readManifest
 replicate: build/verify.d.ts#replicate
 restoreFiles: build/snapshot.d.ts#restoreFiles
+retentionPlan: build/retention.d.ts#retentionPlan
+retentionProblems: build/retention.d.ts#retentionProblems
 s3Bytes: build/s3.d.ts#s3Bytes
 sealCodec: build/seal.d.ts#sealCodec
 snapshotBytes: build/snapshot-bytes.d.ts#snapshotBytes
@@ -71,6 +82,9 @@ snapshotName: build/manifest.d.ts#snapshotName
 verifyManifest: build/verify.d.ts#verifyManifest
 
 ## Declarations
+
+### build/blobs.d.ts#AdmitTarget
+export type AdmitTarget = (target: string) => void | Promise<void>;
 
 ### build/blobs.d.ts#BLOB_PREFIX
 export declare const BLOB_PREFIX = "blobs/";
@@ -176,7 +190,7 @@ export declare class BackupError extends Error {
 }
 
 ### build/errors.d.ts#BackupErrorCode
-export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "store";
+export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "bad-rule" | "store";
 
 ### build/folder.d.ts#FOLDER_TEMP
 export declare const FOLDER_TEMP = ".tmp";
@@ -238,6 +252,63 @@ export declare function readManifest(store: BlobStore, name: string): Promise<Ma
 
 ### build/manifest.d.ts#snapshotName
 export declare function snapshotName(label: string, at: string): string;
+
+### build/retention.d.ts#PruneOptions
+export interface PruneOptions {
+  readonly label: string;
+  readonly rules: RetentionRules;
+  readonly hold?: readonly string[] | undefined;
+  readonly dryRun?: boolean | undefined;
+}
+
+### build/retention.d.ts#PruneResult
+export interface PruneResult {
+  readonly kept: RetentionPlan["kept"];
+  readonly removed: readonly string[];
+  readonly blobs: number;
+  readonly unread: readonly string[];
+}
+
+### build/retention.d.ts#RETENTION_COUNTS
+export declare const RETENTION_COUNTS: readonly ["last", "hourly", "daily", "weekly", "monthly", "yearly"];
+
+### build/retention.d.ts#RetentionCount
+export type RetentionCount = (typeof RETENTION_COUNTS)[number];
+
+### build/retention.d.ts#RetentionPlan
+export interface RetentionPlan {
+  readonly kept: readonly {
+    readonly name: string;
+    readonly by: readonly RetentionCount[];
+  }[];
+  readonly removed: readonly string[];
+}
+
+### build/retention.d.ts#RetentionRules
+export interface RetentionRules {
+  readonly zone: string;
+  readonly last?: number | undefined;
+  readonly hourly?: number | undefined;
+  readonly daily?: number | undefined;
+  readonly weekly?: number | undefined;
+  readonly monthly?: number | undefined;
+  readonly yearly?: number | undefined;
+}
+
+### build/retention.d.ts#RetentionSnapshot
+export interface RetentionSnapshot {
+  readonly name: string;
+  readonly at: string;
+}
+
+### build/retention.d.ts#pruneSnapshots
+export declare function pruneSnapshots(store: BlobStore, options: PruneOptions): Promise<PruneResult>;
+
+### build/retention.d.ts#retentionPlan
+export declare function retentionPlan(snapshots: readonly RetentionSnapshot[], rules: RetentionRules): RetentionPlan;
+
+### build/retention.d.ts#retentionProblems
+export declare function retentionProblems(rules: RetentionRules): string[];
 
 ### build/s3.d.ts#S3Answer
 export interface S3Answer {
@@ -309,6 +380,7 @@ export interface SnapshotOptions {
   readonly ignore?: readonly string[];
   readonly at?: Date;
   readonly chunkBytes?: number;
+  readonly admit?: AdmitTarget;
 }
 
 ### build/snapshot.d.ts#SnapshotResult
@@ -329,6 +401,7 @@ export declare function snapshotFolder(store: BlobStore, options: SnapshotOption
 ### build/verify.d.ts#ReplicateOptions
 export interface ReplicateOptions {
   readonly label?: string;
+  readonly admit?: AdmitTarget;
 }
 
 ### build/verify.d.ts#ReplicateResult

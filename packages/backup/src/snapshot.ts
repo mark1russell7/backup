@@ -8,7 +8,7 @@ import { mkdir, open, rename, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { dirname, join, relative, sep } from "node:path";
 import { findFilesAsync } from "@mark1russell7/files";
-import type { BlobStore } from "./blobs.ts";
+import type { AdmitTarget, BlobStore } from "./blobs.ts";
 import { DEFAULT_CHUNK_BYTES, putChunks, readChunks } from "./chunks.ts";
 import { BackupError } from "./errors.ts";
 import { type FileEntry, isEntryPath, type Manifest, MANIFEST_FORMAT, manifestBytes, snapshotName } from "./manifest.ts";
@@ -27,6 +27,8 @@ export interface SnapshotOptions {
   readonly at?: Date;
   /** The size of a chunk. The default is 8 MiB. */
   readonly chunkBytes?: number;
+  /** The gate of the store. When it throws, the store gets no byte. The default admits each store. */
+  readonly admit?: AdmitTarget;
 }
 
 /** The result of a snapshot. */
@@ -46,6 +48,7 @@ export async function snapshotFolder(store: BlobStore, options: SnapshotOptions)
   const at = (options.at ?? new Date()).toISOString();
   const name = snapshotName(options.label, at);
   const chunkBytes = options.chunkBytes ?? DEFAULT_CHUNK_BYTES;
+  await options.admit?.(store.label);
   const paths = await findFilesAsync({ root: options.root, include: [...(options.include ?? ["**/*"])], ignore: [...(options.ignore ?? [])], dot: true });
   const files: FileEntry[] = [];
   let bytes = 0;
