@@ -78,7 +78,7 @@
   },
   "dependencies": {
     "@mark1russell7/algebra": "^0.9.18",
-    "@mark1russell7/files": "^0.0.8",
+    "@mark1russell7/files": "^0.0.14",
     "@mark1russell7/otel-ts": "^0.16.9",
     "@mark1russell7/rigor-generators": "^0.2.9",
     "@mark1russell7/service": "^0.13.9",

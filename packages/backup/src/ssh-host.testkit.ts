@@ -29,10 +29,14 @@ export function localHost(home: string, env: Record<string, string> = {}): { rea
   };
 }
 
-/** This function makes a TCP server that starts the command of its first line, and a client that connects to a port. */
+/**
+ * This function makes a TCP server that starts the command of its first line, and a client that connects to a port.
+ * The server starts only a command that a client of this function gave to it. It closes a connection with each other text.
+ */
 export async function tcpHost(home: string): Promise<{ readonly port: number; startOn(port: number): StartProgram; close(): Promise<void> }> {
   const children = new Set<ChildProcess>();
   const sockets = new Set<Socket>();
+  const commands = new Map<string, string>();
   const server = createServer((socket) => {
     sockets.add(socket);
     let head = Buffer.alloc(0);
@@ -41,7 +45,9 @@ export async function tcpHost(home: string): Promise<{ readonly port: number; st
       const at = head.indexOf(0);
       if (at < 0) return;
       socket.off("data", read);
-      const child = spawn("sh", ["-c", head.toString("utf8", 0, at)], { cwd: home, stdio: ["pipe", "pipe", "ignore"] });
+      const command = commands.get(head.toString("utf8", 0, at));
+      if (command === undefined) return void socket.destroy();
+      const child = spawn("sh", ["-c", command], { cwd: home, stdio: ["pipe", "pipe", "ignore"] });
       children.add(child);
       child.on("close", () => children.delete(child));
       child.stdin.on("error", () => {});
@@ -62,9 +68,11 @@ export async function tcpHost(home: string): Promise<{ readonly port: number; st
   return {
     port: address.port,
     startOn: (port) => (_command, args) => {
+      const command = args.at(-1) ?? "";
+      commands.set(command, command);
       const socket = connect(port, "127.0.0.1");
       const events = new EventEmitter();
-      socket.write(`${args.at(-1) ?? ""}\0`);
+      socket.write(`${command}\0`);
       socket.on("close", () => events.emit("close", 255, null));
       return Object.assign(events, { stdin: socket, stdout: socket, stderr: null, kill: () => socket.destroy() }) as unknown as HostProcess;
     },
