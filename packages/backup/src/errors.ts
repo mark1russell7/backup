@@ -21,7 +21,9 @@ export type BackupErrorCode =
   /** The retention rules or the time of a snapshot are not good. */
   | "bad-rule"
   /** A remote store gave an error answer, for example an HTTP status of 403 or 500 from the S3 API. */
-  | "store";
+  | "store"
+  /** The host of a store did not answer, or the connection ended, on each try. */
+  | "unreachable";
 
 /** The error of the backup core. */
 export class BackupError extends Error {
