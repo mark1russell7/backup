@@ -193,7 +193,7 @@ importers:
         version: 0.5.40
       '@mark1russell7/boundaries':
         specifier: ^0.4.0
-        version: 0.4.2(@swc/core@1.16.32)(dependency-cruiser@18.9.1)
+        version: 0.4.3(@swc/core@1.16.32)(dependency-cruiser@18.9.1)
       '@mark1russell7/code-shape':
         specifier: ^0.0.3
         version: 0.0.3
@@ -213,8 +213,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.0
       '@mark1russell7/text':
-        specifier: ^0.0.46
-        version: 0.0.46
+        specifier: ^0.0.48
+        version: 0.0.48
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.32
@@ -697,8 +697,8 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/boundaries@0.4.2':
-    resolution: {integrity: sha512-Ab3jef3DkSMbytYwQ3HdM4HL9kuizeoqytYlzF9GRBwrtR3G0lNLQ2Gf+gf5mUI7ZLxmPxzUpExWJkCa/vO4lw==}
+  '@mark1russell7/boundaries@0.4.3':
+    resolution: {integrity: sha512-jTCQVEXuxKd1EVS4sE4f/o8EfgxVBPsGOADu5scKK8tN3GjgWX0H1G0xlw1MamqNoaDBFBmb0SF+h7TFYlRPLA==}
     engines: {node: '>=22'}
     peerDependencies:
       '@swc/core': ^1.10.0
@@ -1051,8 +1051,8 @@ packages:
     resolution: {integrity: sha512-YwqEX0rKmUx0FZxwn3iXZ1N9VLdpnnix8VTYAaRowHGalpP39bYttUARkUDxWepuI3tN6kmUa2IUwLfz5lXO2g==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.0.46':
-    resolution: {integrity: sha512-meBFhrB23kNpmwZ8Dbg+UG2wTdobeOIRxfQZ4cn4Jki33DIhYithx3qEWkyQyWtTorNcUUVBghcqhsyOQ/Cirw==}
+  '@mark1russell7/text@0.0.48':
+    resolution: {integrity: sha512-8A2/FNmIfL2QEYJOAiwbJMM/TOG45ZLBfMzY9qD2vrAar1BYfxu2AEYtKyIWllHiYP/VLG2FzZwPWJCzVK49Pw==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.6':
@@ -2545,7 +2545,7 @@ snapshots:
     dependencies:
       '@mark1russell7/conventions': 0.70.1
 
-  '@mark1russell7/boundaries@0.4.2(@swc/core@1.16.32)(dependency-cruiser@18.9.1)':
+  '@mark1russell7/boundaries@0.4.3(@swc/core@1.16.32)(dependency-cruiser@18.9.1)':
     optionalDependencies:
       '@swc/core': 1.16.32
       dependency-cruiser: 18.9.1
@@ -2731,7 +2731,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.40': {}
 
-  '@mark1russell7/text@0.0.46': {}
+  '@mark1russell7/text@0.0.48': {}
 
   '@mark1russell7/text@0.0.6': {}
 
