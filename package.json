@@ -28,7 +28,7 @@
     "@mark1russell7/boundaries": "^0.4.0",
     "@mark1russell7/code-shape": "^0.0.3",
     "@mark1russell7/conventions": "^0.70.0",
-    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/cue": "^5.0.0",
     "@mark1russell7/service": "^0.9.3",
     "@mark1russell7/ste-lint": "^0.12.0",
     "@mark1russell7/template-cli": "^0.2.0",
