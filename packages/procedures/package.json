@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@procedures/backup",
+  "version": "0.0.0",
+  "description": "The backup home as procedures: the mirror of a store to a second store, for example an SSH host, and the hash check of both sides as typed calls.",
+  "keywords": [
+    "backup",
+    "procedures",
+    "mcp",
+    "replication",
+    "ssh",
+    "sha256",
+    "opentelemetry",
+    "typescript"
+  ],
+  "homepage": "https://github.com/mark1russell7/backup/tree/main/packages/procedures#readme",
+  "bugs": {
+    "url": "https://github.com/mark1russell7/backup/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mark1russell7/backup.git",
+    "directory": "packages/procedures"
+  },
+  "license": "MIT",
+  "author": "Mark Russell (https://github.com/mark1russell7)",
+  "type": "module",
+  "sideEffects": [
+    "./src/cli.ts",
+    "./build/cli.js"
+  ],
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./build/index.js",
+    "types": "./build/index.d.ts",
+    "bin": {
+      "backup-stores": "./build/cli.js"
+    },
+    "exports": {
+      ".": {
+        "types": "./build/index.d.ts",
+        "default": "./build/index.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "cli": "node src/cli.ts"
+  },
+  "dependencies": {
+    "@mark1russell7/backup": "workspace:*",
+    "@procedures/cli-kit": "^0.73.0",
+    "@procedures/client": "^0.73.0",
+    "@procedures/shell": "^0.73.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/otel-ts": "^0.16.9",
+    "@mark1russell7/rigor-testkit": "^0.2.16",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/api-logs": "^0.223.0",
+    "@opentelemetry/context-async-hooks": "^3.1.1",
+    "@opentelemetry/sdk-logs": "^3.1.1",
+    "@opentelemetry/sdk-metrics": "^3.1.1",
+    "@opentelemetry/sdk-trace": "^3.1.1",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.11.0",
+    "tsdown": "^0.23.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}
