@@ -25,6 +25,7 @@ export {
   snapshotName,
 } from "./manifest.ts";
 export { type RestoreOptions, restoreFiles, type SnapshotOptions, type SnapshotResult, snapshotFolder } from "./snapshot.ts";
+export { snapshotBytes } from "./snapshot-bytes.ts";
 export {
   type PruneOptions,
   type PruneResult,
