@@ -25,11 +25,13 @@ import {
   restoreFiles,
   s3Bytes,
   sealCodec,
+  sshBytes,
   snapshotFolder,
   snapshotName,
   verifyManifest,
 } from "./index.ts";
 import { s3Model } from "./s3-model.testkit.ts";
+import { localHost } from "./ssh-host.testkit.ts";
 
 const text = (value: string): Uint8Array => new TextEncoder().encode(value);
 const collect = async <T>(items: AsyncIterable<T>): Promise<T[]> => {
@@ -42,10 +44,13 @@ const secret = (seed: number): Uint8Array => Uint8Array.from({ length: 32 }, (_,
 const ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 
 let dir = "";
+/** The stores with a connection: each test closes its own. */
+const connected: { close(): Promise<void> }[] = [];
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "backup-test-"));
 });
 afterEach(async () => {
+  for (const store of connected.splice(0)) await store.close();
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -69,10 +74,17 @@ const s3Store = (pageSize = 1000): ByteStore => {
   return s3Bytes({ ...S3, fetch: model.fetch, now: () => Date.UTC(2026, 10, 29, 3, 0, 0), pageSize, prefix: "app/files" });
 };
 
+const sshStore = (): ByteStore => {
+  const store = sshBytes({ host: "replica", root: join(dir, "store"), start: localHost(dir).start });
+  connected.push(store);
+  return store;
+};
+
 const byteStores: [string, () => ByteStore][] = [
   ["memory", () => memoryBytes()],
   ["folder", () => folderBytes(join(dir, "store"))],
   ["S3 API (a model of a bucket, pages of 1 key)", () => s3Store(1)],
+  ["SSH host (a local shell)", sshStore],
 ];
 
 describe.each(byteStores)("the byte store of the %s", (_, make) => {

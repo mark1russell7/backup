@@ -1,0 +1,168 @@
+# The public API of @procedures/backup
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.ts): names
+
+type BackupProceduresOptions: build/index.d.ts#BackupProceduresOptions
+type CompareInput: build/index.d.ts#CompareInput
+type CompareOutput: build/index.d.ts#CompareOutput
+type FolderStoreConfig: build/index.d.ts#FolderStoreConfig
+type MirrorInput: build/index.d.ts#MirrorInput
+type MirrorOutput: build/index.d.ts#MirrorOutput
+type OpenStore: build/index.d.ts#OpenStore
+STORES_RESOURCE: build/index.d.ts#STORES_RESOURCE
+type SshStoreConfig: build/index.d.ts#SshStoreConfig
+type StoreEntry: build/index.d.ts#StoreEntry
+type StoreRow: build/index.d.ts#StoreRow
+type StoreRules: build/index.d.ts#StoreRules
+type StoreSet: build/index.d.ts#StoreSet
+type StoresConfig: build/index.d.ts#StoresConfig
+type StoresInput: build/index.d.ts#StoresInput
+type StoresOutput: build/index.d.ts#StoresOutput
+type Success: build/index.d.ts#Success
+backupModule: build/index.d.ts#backupModule
+backupProcedures: build/index.d.ts#backupProcedures
+compareInputSchema: build/index.d.ts#compareInputSchema
+compareOutputSchema: build/index.d.ts#compareOutputSchema
+mirrorInputSchema: build/index.d.ts#mirrorInputSchema
+mirrorOutputSchema: build/index.d.ts#mirrorOutputSchema
+storeNameSchema: build/index.d.ts#storeNameSchema
+storesInputSchema: build/index.d.ts#storesInputSchema
+storesOf: build/index.d.ts#storesOf
+storesOutputSchema: build/index.d.ts#storesOutputSchema
+storesSchema: build/index.d.ts#storesSchema
+
+## bin: 1 commands
+
+backup-stores: ./build/cli.js
+
+## Declarations
+
+### build/index.d.ts#BackupProceduresOptions
+interface BackupProceduresOptions {
+  readonly stores: StoreSet;
+  readonly admit?: AdmitTarget;
+}
+
+### build/index.d.ts#CompareInput
+interface CompareInput {
+  readonly from: string;
+  readonly to: string;
+  readonly extra?: boolean | undefined;
+}
+
+### build/index.d.ts#CompareOutput
+type CompareOutput = CompareReport & Success;
+
+### build/index.d.ts#FolderStoreConfig
+interface FolderStoreConfig extends StoreRules {
+  readonly kind: "folder";
+  readonly path: string;
+}
+
+### build/index.d.ts#MirrorInput
+interface MirrorInput {
+  readonly from: string;
+  readonly to: string;
+  readonly check?: MirrorCheck | undefined;
+  readonly stopAfter?: number | undefined;
+}
+
+### build/index.d.ts#MirrorOutput
+type MirrorOutput = MirrorReport & Success;
+
+### build/index.d.ts#OpenStore
+type OpenStore = ByteStore & {
+  close?(): Promise<void>;
+};
+
+### build/index.d.ts#STORES_RESOURCE
+export declare const STORES_RESOURCE = "backup-stores";
+
+### build/index.d.ts#SshStoreConfig
+interface SshStoreConfig extends StoreRules {
+  readonly kind: "ssh";
+  readonly host: string;
+  readonly root: string;
+  readonly args?: readonly string[] | undefined;
+  readonly tries?: number | undefined;
+}
+
+### build/index.d.ts#StoreEntry
+interface StoreEntry {
+  readonly kind: string;
+  readonly plain?: boolean;
+  readonly leaveOut?: readonly string[];
+  readonly open: (signal?: AbortSignal) => OpenStore;
+}
+
+### build/index.d.ts#StoreRow
+interface StoreRow {
+  readonly name: string;
+  readonly kind: string;
+  readonly plain: boolean;
+  readonly leaveOut: readonly string[];
+}
+
+### build/index.d.ts#StoreRules
+interface StoreRules {
+  readonly plain?: boolean | undefined;
+  readonly leaveOut?: readonly string[] | undefined;
+}
+
+### build/index.d.ts#StoreSet
+type StoreSet = Readonly<Record<string, StoreEntry>>;
+
+### build/index.d.ts#StoresConfig
+type StoresConfig = Record<string, FolderStoreConfig | SshStoreConfig>;
+
+### build/index.d.ts#StoresInput
+type StoresInput = Record<string, never>;
+
+### build/index.d.ts#StoresOutput
+interface StoresOutput {
+  readonly stores: readonly StoreRow[];
+}
+
+### build/index.d.ts#Success
+interface Success {
+  readonly success: boolean;
+}
+
+### build/index.d.ts#backupModule
+export declare function backupModule(options: BackupProceduresOptions): ProcedureModule;
+
+### build/index.d.ts#backupProcedures
+export declare function backupProcedures({ stores, admit }: BackupProceduresOptions): readonly AnyProcedure[];
+
+### build/index.d.ts#compareInputSchema
+export declare const compareInputSchema: z.ZodType<CompareInput>;
+
+### build/index.d.ts#compareOutputSchema
+export declare const compareOutputSchema: z.ZodType<CompareOutput>;
+
+### build/index.d.ts#mirrorInputSchema
+export declare const mirrorInputSchema: z.ZodType<MirrorInput>;
+
+### build/index.d.ts#mirrorOutputSchema
+export declare const mirrorOutputSchema: z.ZodType<MirrorOutput>;
+
+### build/index.d.ts#storeNameSchema
+export declare const storeNameSchema: z.ZodString;
+
+### build/index.d.ts#storesInputSchema
+export declare const storesInputSchema: z.ZodType<StoresInput>;
+
+### build/index.d.ts#storesOf
+export declare function storesOf(config: unknown, options: {
+  readonly start: StartProgram;
+}): StoreSet;
+
+### build/index.d.ts#storesOutputSchema
+export declare const storesOutputSchema: z.ZodType<StoresOutput>;
+
+### build/index.d.ts#storesSchema
+export declare const storesSchema: z.ZodType<StoresConfig>;

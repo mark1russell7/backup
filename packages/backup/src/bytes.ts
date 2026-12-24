@@ -22,6 +22,11 @@ export interface ByteStore {
   delete(key: string): Promise<boolean>;
   /** This method gives each key that starts with the prefix, in sorted order. */
   keys(prefix: string): AsyncIterable<string>;
+  /**
+   * This method gives the SHA-256 of the bytes of the key, or `undefined` when the key has no bytes. A store on a different host
+   * calculates it there, so the bytes do not go over the network. For a store without the method, the caller reads the bytes.
+   */
+  sha256?(key: string): Promise<string | undefined>;
 }
 
 const SEGMENT = /^[A-Za-z0-9._+-]{1,200}$/;
