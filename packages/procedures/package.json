@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@procedures/backup",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "The backup home as procedures: the mirror of a store to a second store, for example an SSH host, and the hash check of both sides as typed calls.",
   "keywords": [
     "backup",

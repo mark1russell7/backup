@@ -1,0 +1,14 @@
+# @mark1russell7/backup
+
+## 0.1.1
+
+### Patch Changes
+
+- 3bf1ed7: `replicate` and `snapshotFolder` have the option `admit`: a gate of the target store. When the gate throws, the store gets no byte.
+- bd4ef89: The package uses version 0.8 of `polite-crawler`. The API is the same.
+- 851f167: The examples and tests use neutral app names.
+- a35bf53: The release train: the ranges of @mark1russell7/files change to a version outside the old range.
+- bb0a0d4: The release train: the ranges of @mark1russell7/files change to a version outside the old range.
+- cf3dfc9: Retention rules as data: `retentionPlan` tells which snapshots stay, and `pruneSnapshots` removes the others with the blobs that only they name.
+- fed267c: `snapshotBytes(store, manifest)` opens a snapshot as a byte store that only reads. The key of a file is its path in the manifest. Each read checks the SHA-256 of each chunk and of the whole file. A write causes a `BackupError` with the new code `read-only`.
+- d7999f4: A mirror to an SSH host. `sshBytes` is a byte store over the SSH client of the system, with new tries after a cut. `mirrorBytes` copies a store byte for byte with no key, and gives a report of each failure. `compareBytes` compares the SHA-256 of each key on the two sides. The new error code `unreachable` tells that a host does not answer. The operations give OpenTelemetry spans, metrics and log records.
