@@ -316,7 +316,7 @@ importers:
   packages/procedures:
     dependencies:
       '@mark1russell7/backup':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../backup
       '@procedures/cli-kit':
         specifier: ^0.73.0

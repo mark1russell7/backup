@@ -64,7 +64,7 @@
     "cli": "node src/cli.ts"
   },
   "dependencies": {
-    "@mark1russell7/backup": "workspace:*",
+    "@mark1russell7/backup": "workspace:^",
     "@procedures/cli-kit": "^0.73.0",
     "@procedures/client": "^0.73.0",
     "@procedures/shell": "^0.73.0",
