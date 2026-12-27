@@ -131,9 +131,13 @@ jobs:
       # the files that the stamp writes thus passes in one pull request, before the release of the rule.
       - run: node scripts/stamp/main.ts stamp-demo --description "A repository of the stamp test." --ref HEAD --out "$DEMO" --link
       - name: The new repository installs
+        uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        with:
+          working-directory: ${{ env.DEMO }}
+          args: --no-frozen-lockfile
+      - name: The first commit of the new repository
         run: |
           cd "$DEMO"
-          pnpm install --no-frozen-lockfile
           git add -A
           git -c user.name=stamp -c user.email=stamp@example.com commit -q -m "first commit"
       # The default list of reusable-ci.yml, with each missing script skipped
@@ -234,11 +238,21 @@ jobs:
       # commands, and the read of the repositories of scripts/lib/gh.ts imports the retry of @mark1russell7/service. Both
       # come at the version that pnpm-lock.yaml gives (CI.md, "The packages of the workflow scripts"), into next/scripts,
       # so that scripts/workflows and scripts/lib both find them.
-      - name: Install the rules of the base and of the pull request
+      - name: Install the rules of the pull request
+        if: steps.changes.outputs.match == 'true' || steps.boundary-changes.outputs.match == 'true'
+        uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        with:
+          working-directory: next
+          args: --frozen-lockfile --filter "@mark1russell7/conventions..."
+      - name: Install the rules of the base
+        if: steps.changes.outputs.match == 'true' || steps.boundary-changes.outputs.match == 'true'
+        uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        with:
+          working-directory: base
+          args: --frozen-lockfile --filter "@mark1russell7/conventions..."
+      - name: The packages of the workflow scripts
         if: steps.changes.outputs.match == 'true' || steps.boundary-changes.outputs.match == 'true'
         run: |
-          (cd next && pnpm install --frozen-lockfile --filter "@mark1russell7/conventions...")
-          (cd base && pnpm install --frozen-lockfile --filter "@mark1russell7/conventions...")
           text="$(node next/.github/actions/pull-of-run/locked-version.ts next/pnpm-lock.yaml @mark1russell7/text)"
           service="$(node next/.github/actions/pull-of-run/locked-version.ts next/pnpm-lock.yaml @mark1russell7/service)"
           npm install --no-save --no-package-lock --ignore-scripts --prefix next/scripts "@mark1russell7/text@${text}" "@mark1russell7/service@${service}"
