@@ -207,8 +207,8 @@ importers:
         specifier: ^7.0.0
         version: 7.0.0
       '@mark1russell7/service':
-        specifier: ^0.9.3
-        version: 0.9.4(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
+        specifier: ^0.13.9
+        version: 0.13.9(@mark1russell7/otel-ts@0.16.9(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0))(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)
       '@mark1russell7/ste-lint':
         specifier: ^0.12.0
         version: 0.12.2
@@ -966,36 +966,6 @@ packages:
 
   '@mark1russell7/service@0.8.20':
     resolution: {integrity: sha512-8yo1hu4MMXCdzRk43tSvB1xqb9MBgOqAmKisspOGszqsRCZVjdmSbZ1Hgli6RtE5jrF7I7eaGEQLHADnhxxHGQ==}
-    engines: {node: '>=22.19'}
-    peerDependencies:
-      '@grpc/grpc-js': ^1.14.6
-      '@opentelemetry/api': ^1.9.0
-      amqplib: ^2.2.0
-      ioredis: ^6.0.0
-      mongodb: ^7.7.0
-      pg: ^8.23.1
-      ws: ^8.22.0
-      zod: ^4.1.0
-    peerDependenciesMeta:
-      '@grpc/grpc-js':
-        optional: true
-      '@opentelemetry/api':
-        optional: true
-      amqplib:
-        optional: true
-      ioredis:
-        optional: true
-      mongodb:
-        optional: true
-      pg:
-        optional: true
-      ws:
-        optional: true
-      zod:
-        optional: true
-
-  '@mark1russell7/service@0.9.4':
-    resolution: {integrity: sha512-Yz13o5BU0XD3mvWRvgrtIq5uuYlIUFxUi47Tl3njfX99s1uG6umDXEZoYiYKxiz+V6oEId2gNl2NFQiZ2qeamQ==}
     engines: {node: '>=22.19'}
     peerDependencies:
       '@grpc/grpc-js': ^1.14.6
@@ -2755,20 +2725,6 @@ snapshots:
     dependencies:
       '@mark1russell7/algebra': 0.8.10(zod@4.6.7)
       '@mark1russell7/collections': 0.11.6(zod@4.6.7)
-      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
-      '@mark1russell7/rational': 0.1.5
-      '@mark1russell7/rigor-generators': 0.1.19
-      '@mark1russell7/text': 0.0.6
-    optionalDependencies:
-      '@opentelemetry/api': 1.10.0
-      ws: 8.23.4
-      zod: 4.6.7
-
-  '@mark1russell7/service@0.9.4(@opentelemetry/api@1.10.0)(ws@8.23.4)(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/algebra': 0.9.18(zod@4.6.7)
-      '@mark1russell7/collections': 0.11.6(zod@4.6.7)
-      '@mark1russell7/files': 0.0.3
       '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
       '@mark1russell7/rational': 0.1.5
       '@mark1russell7/rigor-generators': 0.1.19
