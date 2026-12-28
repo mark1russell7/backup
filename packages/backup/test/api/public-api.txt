@@ -211,7 +211,8 @@ export declare class BackupError extends Error {
 }
 
 ### build/errors.d.ts#BackupErrorCode
-export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "bad-rule" | "store" | "unreachable";
+export type BackupErrorCode =
+"bad-key" |   "bad-id" |   "bad-hash" |   "bad-seal" |   "bad-manifest" |   "missing" |   "bad-secret" |   "read-only" |   "bad-rule" |   "store" |   "unreachable";
 
 ### build/folder.d.ts#FOLDER_TEMP
 export declare const FOLDER_TEMP = ".tmp";
