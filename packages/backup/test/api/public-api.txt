@@ -6,113 +6,136 @@
 
 ## . (build/index.d.ts): names
 
-type AdmitTarget: build/blobs.d.ts#AdmitTarget
-BACKUP_METRICS: build/telemetry.d.ts#BACKUP_METRICS
-BACKUP_SCOPE: build/telemetry.d.ts#BACKUP_SCOPE
-BLOB_ID: build/ids.d.ts#BLOB_ID
-BLOB_PREFIX: build/blobs.d.ts#BLOB_PREFIX
-BackupError: build/errors.d.ts#BackupError
-type BackupErrorCode: build/errors.d.ts#BackupErrorCode
-type BlobCheck: build/blobs.d.ts#BlobCheck
-type BlobCodec: build/blobs.d.ts#BlobCodec
-type BlobStore: build/blobs.d.ts#BlobStore
-type ByteStore: build/bytes.d.ts#ByteStore
-type ChunkRef: build/chunks.d.ts#ChunkRef
-type CompareOptions: build/mirror.d.ts#CompareOptions
-type CompareProblem: build/mirror.d.ts#CompareProblem
-type CompareReport: build/mirror.d.ts#CompareReport
-DEFAULT_CHUNK_BYTES: build/chunks.d.ts#DEFAULT_CHUNK_BYTES
-FOLDER_TEMP: build/folder.d.ts#FOLDER_TEMP
-type FileEntry: build/manifest.d.ts#FileEntry
-type HostProcess: build/ssh.d.ts#HostProcess
-MANIFEST_FORMAT: build/manifest.d.ts#MANIFEST_FORMAT
-MIRROR_STOP_AFTER: build/mirror.d.ts#MIRROR_STOP_AFTER
-type Manifest: build/manifest.d.ts#Manifest
-type MirrorCheck: build/mirror.d.ts#MirrorCheck
-type MirrorFailure: build/mirror.d.ts#MirrorFailure
-type MirrorOptions: build/mirror.d.ts#MirrorOptions
-type MirrorProgress: build/mirror.d.ts#MirrorProgress
-type MirrorReport: build/mirror.d.ts#MirrorReport
-type MirrorSide: build/mirror.d.ts#MirrorSide
-type MirrorStep: build/mirror.d.ts#MirrorStep
-type PruneOptions: build/retention.d.ts#PruneOptions
-type PruneResult: build/retention.d.ts#PruneResult
-type PutResult: build/chunks.d.ts#PutResult
-REF_PREFIX: build/blobs.d.ts#REF_PREFIX
-RETENTION_COUNTS: build/retention.d.ts#RETENTION_COUNTS
-type RefStore: build/blobs.d.ts#RefStore
-type ReplicateOptions: build/verify.d.ts#ReplicateOptions
-type ReplicateResult: build/verify.d.ts#ReplicateResult
-type RestoreOptions: build/snapshot.d.ts#RestoreOptions
-type RetentionCount: build/retention.d.ts#RetentionCount
-type RetentionPlan: build/retention.d.ts#RetentionPlan
-type RetentionRules: build/retention.d.ts#RetentionRules
-type RetentionSnapshot: build/retention.d.ts#RetentionSnapshot
-type S3Answer: build/s3.d.ts#S3Answer
-type S3Fetch: build/s3.d.ts#S3Fetch
-type S3Options: build/s3.d.ts#S3Options
-type S3Request: build/s3.d.ts#S3Request
-SEAL_MAGIC: build/seal.d.ts#SEAL_MAGIC
-SEAL_NONCE_BYTES: build/seal.d.ts#SEAL_NONCE_BYTES
-SEAL_SECRET_BYTES: build/seal.d.ts#SEAL_SECRET_BYTES
-SEAL_TAG_BYTES: build/seal.d.ts#SEAL_TAG_BYTES
-SNAPSHOT_PREFIX: build/manifest.d.ts#SNAPSHOT_PREFIX
-type SnapshotOptions: build/snapshot.d.ts#SnapshotOptions
-type SnapshotResult: build/snapshot.d.ts#SnapshotResult
-type SshByteStore: build/ssh.d.ts#SshByteStore
-type SshOptions: build/ssh.d.ts#SshOptions
-type StartProgram: build/ssh.d.ts#StartProgram
-type StoredBytes: build/chunks.d.ts#StoredBytes
-type VerifyOptions: build/verify.d.ts#VerifyOptions
-type VerifyProblem: build/verify.d.ts#VerifyProblem
-type VerifyResult: build/verify.d.ts#VerifyResult
-assertBlobId: build/ids.d.ts#assertBlobId
-assertStoreKey: build/bytes.d.ts#assertStoreKey
-blobIdOf: build/ids.d.ts#blobIdOf
-blobStore: build/blobs.d.ts#blobStore
-chunkIds: build/manifest.d.ts#chunkIds
-compareBytes: build/mirror.d.ts#compareBytes
-fixedChunks: build/chunks.d.ts#fixedChunks
-folderBytes: build/folder.d.ts#folderBytes
-isBlobId: build/ids.d.ts#isBlobId
-isEntryPath: build/manifest.d.ts#isEntryPath
-isSourceLabel: build/manifest.d.ts#isSourceLabel
-isStoreKey: build/bytes.d.ts#isStoreKey
-listSnapshots: build/manifest.d.ts#listSnapshots
-manifestBytes: build/manifest.d.ts#manifestBytes
-memoryBytes: build/bytes.d.ts#memoryBytes
-mirrorBytes: build/mirror.d.ts#mirrorBytes
-parseListAnswer: build/s3.d.ts#parseListAnswer
-parseManifest: build/manifest.d.ts#parseManifest
-plainCodec: build/blobs.d.ts#plainCodec
-pruneSnapshots: build/retention.d.ts#pruneSnapshots
-putChunks: build/chunks.d.ts#putChunks
-readChunks: build/chunks.d.ts#readChunks
-readManifest: build/manifest.d.ts#readManifest
-replicate: build/verify.d.ts#replicate
-restoreFiles: build/snapshot.d.ts#restoreFiles
-retentionPlan: build/retention.d.ts#retentionPlan
-retentionProblems: build/retention.d.ts#retentionProblems
-s3Bytes: build/s3.d.ts#s3Bytes
-sealCodec: build/seal.d.ts#sealCodec
-snapshotBytes: build/snapshot-bytes.d.ts#snapshotBytes
-snapshotFolder: build/snapshot.d.ts#snapshotFolder
-snapshotName: build/manifest.d.ts#snapshotName
-sshBytes: build/ssh.d.ts#sshBytes
-verifyManifest: build/verify.d.ts#verifyManifest
+type AdmitTarget: .#AdmitTarget
+BACKUP_METRICS: .#BACKUP_METRICS
+BACKUP_SCOPE: .#BACKUP_SCOPE
+BLOB_ID: .#BLOB_ID
+BLOB_PREFIX: .#BLOB_PREFIX
+BackupError: .#BackupError
+type BackupErrorCode: .#BackupErrorCode
+type BlobCheck: .#BlobCheck
+type BlobCodec: .#BlobCodec
+type BlobStore: .#BlobStore
+type ByteStore: .#ByteStore
+type ChunkRef: .#ChunkRef
+type CompareOptions: .#CompareOptions
+type CompareProblem: .#CompareProblem
+type CompareReport: .#CompareReport
+DEFAULT_CHUNK_BYTES: .#DEFAULT_CHUNK_BYTES
+FOLDER_TEMP: .#FOLDER_TEMP
+type FileEntry: .#FileEntry
+type HostProcess: .#HostProcess
+MANIFEST_FORMAT: .#MANIFEST_FORMAT
+MIRROR_STOP_AFTER: .#MIRROR_STOP_AFTER
+type Manifest: .#Manifest
+type MirrorCheck: .#MirrorCheck
+type MirrorFailure: .#MirrorFailure
+type MirrorOptions: .#MirrorOptions
+type MirrorProgress: .#MirrorProgress
+type MirrorReport: .#MirrorReport
+type MirrorSide: .#MirrorSide
+type MirrorStep: .#MirrorStep
+type PruneOptions: .#PruneOptions
+type PruneResult: .#PruneResult
+type PutResult: .#PutResult
+REF_PREFIX: .#REF_PREFIX
+RETENTION_COUNTS: .#RETENTION_COUNTS
+type RefStore: .#RefStore
+type ReplicateOptions: .#ReplicateOptions
+type ReplicateResult: .#ReplicateResult
+type RestoreOptions: .#RestoreOptions
+type RetentionCount: .#RetentionCount
+type RetentionPlan: .#RetentionPlan
+type RetentionRules: .#RetentionRules
+type RetentionSnapshot: .#RetentionSnapshot
+type S3Answer: .#S3Answer
+type S3Fetch: .#S3Fetch
+type S3Options: .#S3Options
+type S3Request: .#S3Request
+SEAL_MAGIC: .#SEAL_MAGIC
+SEAL_NONCE_BYTES: .#SEAL_NONCE_BYTES
+SEAL_SECRET_BYTES: .#SEAL_SECRET_BYTES
+SEAL_TAG_BYTES: .#SEAL_TAG_BYTES
+SNAPSHOT_PREFIX: .#SNAPSHOT_PREFIX
+type SnapshotOptions: .#SnapshotOptions
+type SnapshotResult: .#SnapshotResult
+type SshByteStore: .#SshByteStore
+type SshOptions: .#SshOptions
+type StartProgram: .#StartProgram
+type StoredBytes: .#StoredBytes
+type VerifyOptions: .#VerifyOptions
+type VerifyProblem: .#VerifyProblem
+type VerifyResult: .#VerifyResult
+assertBlobId: .#assertBlobId
+assertStoreKey: .#assertStoreKey
+blobIdOf: .#blobIdOf
+blobStore: .#blobStore
+chunkIds: .#chunkIds
+compareBytes: .#compareBytes
+fixedChunks: .#fixedChunks
+folderBytes: .#folderBytes
+isBlobId: .#isBlobId
+isEntryPath: .#isEntryPath
+isSourceLabel: .#isSourceLabel
+isStoreKey: .#isStoreKey
+listSnapshots: .#listSnapshots
+manifestBytes: .#manifestBytes
+memoryBytes: .#memoryBytes
+mirrorBytes: .#mirrorBytes
+parseListAnswer: .#parseListAnswer
+parseManifest: .#parseManifest
+plainCodec: .#plainCodec
+pruneSnapshots: .#pruneSnapshots
+putChunks: .#putChunks
+readChunks: .#readChunks
+readManifest: .#readManifest
+replicate: .#replicate
+restoreFiles: .#restoreFiles
+retentionPlan: .#retentionPlan
+retentionProblems: .#retentionProblems
+s3Bytes: .#s3Bytes
+sealCodec: .#sealCodec
+snapshotBytes: .#snapshotBytes
+snapshotFolder: .#snapshotFolder
+snapshotName: .#snapshotName
+sshBytes: .#sshBytes
+verifyManifest: .#verifyManifest
 
 ## Declarations
 
-### build/blobs.d.ts#AdmitTarget
+### .#AdmitTarget
 export type AdmitTarget = (target: string) => void | Promise<void>;
 
-### build/blobs.d.ts#BLOB_PREFIX
+### .#BACKUP_METRICS
+export declare const BACKUP_METRICS: {
+  readonly duration: string;
+  readonly bytes: string;
+  readonly retries: string;
+  readonly keys: string;
+};
+
+### .#BACKUP_SCOPE
+export declare const BACKUP_SCOPE = "@mark1russell7/backup";
+
+### .#BLOB_ID
+export declare const BLOB_ID: RegExp;
+
+### .#BLOB_PREFIX
 export declare const BLOB_PREFIX = "blobs/";
 
-### build/blobs.d.ts#BlobCheck
+### .#BackupError
+export declare class BackupError extends Error {
+  readonly code: BackupErrorCode;
+  constructor(code: BackupErrorCode, message: string);
+}
+
+### .#BackupErrorCode
+export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "bad-rule" | "store" | "unreachable";
+
+### .#BlobCheck
 export type BlobCheck = "ok" | "missing" | "bad";
 
-### build/blobs.d.ts#BlobCodec
+### .#BlobCodec
 export interface BlobCodec {
   readonly kind: string;
   name(id: string): Promise<string>;
@@ -120,7 +143,7 @@ export interface BlobCodec {
   decode(bytes: Uint8Array, key: string): Promise<Uint8Array>;
 }
 
-### build/blobs.d.ts#BlobStore
+### .#BlobStore
 export interface BlobStore {
   readonly label: string;
   has(id: string): Promise<boolean>;
@@ -136,24 +159,7 @@ export interface BlobStore {
   readonly refs: RefStore;
 }
 
-### build/blobs.d.ts#REF_PREFIX
-export declare const REF_PREFIX = "refs/";
-
-### build/blobs.d.ts#RefStore
-export interface RefStore {
-  get(name: string): Promise<Uint8Array | undefined>;
-  put(name: string, bytes: Uint8Array): Promise<void>;
-  delete(name: string): Promise<boolean>;
-  names(prefix: string): AsyncIterable<string>;
-}
-
-### build/blobs.d.ts#blobStore
-export declare function blobStore(bytes: ByteStore, codec?: BlobCodec): BlobStore;
-
-### build/blobs.d.ts#plainCodec
-export declare const plainCodec: BlobCodec;
-
-### build/bytes.d.ts#ByteStore
+### .#ByteStore
 export interface ByteStore {
   readonly label: string;
   get(key: string): Promise<Uint8Array | undefined>;
@@ -164,117 +170,13 @@ export interface ByteStore {
   sha256?(key: string): Promise<string | undefined>;
 }
 
-### build/bytes.d.ts#assertStoreKey
-export declare function assertStoreKey(value: unknown): asserts value is string;
-
-### build/bytes.d.ts#isStoreKey
-export declare function isStoreKey(value: unknown): value is string;
-
-### build/bytes.d.ts#memoryBytes
-export declare function memoryBytes(label?: string): ByteStore;
-
-### build/chunks.d.ts#ChunkRef
+### .#ChunkRef
 export interface ChunkRef {
   readonly id: string;
   readonly size: number;
 }
 
-### build/chunks.d.ts#DEFAULT_CHUNK_BYTES
-export declare const DEFAULT_CHUNK_BYTES: number;
-
-### build/chunks.d.ts#PutResult
-export interface PutResult extends StoredBytes {
-  readonly addedChunks: number;
-  readonly addedBytes: number;
-}
-
-### build/chunks.d.ts#StoredBytes
-export interface StoredBytes {
-  readonly id: string;
-  readonly size: number;
-  readonly chunks: readonly ChunkRef[];
-}
-
-### build/chunks.d.ts#fixedChunks
-export declare function fixedChunks(source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>, size: number): AsyncGenerator<Uint8Array>;
-
-### build/chunks.d.ts#putChunks
-export declare function putChunks(store: BlobStore, source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>, chunkBytes?: number): Promise<PutResult>;
-
-### build/chunks.d.ts#readChunks
-export declare function readChunks(store: BlobStore, record: StoredBytes): AsyncGenerator<Uint8Array>;
-
-### build/errors.d.ts#BackupError
-export declare class BackupError extends Error {
-  readonly code: BackupErrorCode;
-  constructor(code: BackupErrorCode, message: string);
-}
-
-### build/errors.d.ts#BackupErrorCode
-export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "bad-rule" | "store" | "unreachable";
-
-### build/folder.d.ts#FOLDER_TEMP
-export declare const FOLDER_TEMP = ".tmp";
-
-### build/folder.d.ts#folderBytes
-export declare function folderBytes(root: string): ByteStore;
-
-### build/ids.d.ts#BLOB_ID
-export declare const BLOB_ID: RegExp;
-
-### build/ids.d.ts#assertBlobId
-export declare function assertBlobId(value: unknown): asserts value is string;
-
-### build/ids.d.ts#blobIdOf
-export declare function blobIdOf(bytes: Uint8Array): string;
-
-### build/ids.d.ts#isBlobId
-export declare function isBlobId(value: unknown): value is string;
-
-### build/manifest.d.ts#FileEntry
-export interface FileEntry extends StoredBytes {
-  readonly path: string;
-}
-
-### build/manifest.d.ts#MANIFEST_FORMAT
-export declare const MANIFEST_FORMAT = "backup-manifest/1";
-
-### build/manifest.d.ts#Manifest
-export interface Manifest {
-  readonly format: typeof MANIFEST_FORMAT;
-  readonly at: string;
-  readonly label: string;
-  readonly files: readonly FileEntry[];
-}
-
-### build/manifest.d.ts#SNAPSHOT_PREFIX
-export declare const SNAPSHOT_PREFIX = "snapshots/";
-
-### build/manifest.d.ts#chunkIds
-export declare function chunkIds(manifests: Iterable<Manifest>): Set<string>;
-
-### build/manifest.d.ts#isEntryPath
-export declare function isEntryPath(value: unknown): value is string;
-
-### build/manifest.d.ts#isSourceLabel
-export declare function isSourceLabel(value: unknown): value is string;
-
-### build/manifest.d.ts#listSnapshots
-export declare function listSnapshots(store: BlobStore, label?: string): Promise<string[]>;
-
-### build/manifest.d.ts#manifestBytes
-export declare function manifestBytes(manifest: Manifest): Uint8Array;
-
-### build/manifest.d.ts#parseManifest
-export declare function parseManifest(value: unknown): Manifest;
-
-### build/manifest.d.ts#readManifest
-export declare function readManifest(store: BlobStore, name: string): Promise<Manifest>;
-
-### build/manifest.d.ts#snapshotName
-export declare function snapshotName(label: string, at: string): string;
-
-### build/mirror.d.ts#CompareOptions
+### .#CompareOptions
 export interface CompareOptions {
   readonly select?: (key: string) => boolean;
   readonly extra?: boolean;
@@ -282,7 +184,7 @@ export interface CompareOptions {
   readonly signal?: AbortSignal;
 }
 
-### build/mirror.d.ts#CompareProblem
+### .#CompareProblem
 export interface CompareProblem {
   readonly key: string;
   readonly state: "missing" | "different" | "bad" | "unread";
@@ -291,7 +193,7 @@ export interface CompareProblem {
   readonly message?: string;
 }
 
-### build/mirror.d.ts#CompareReport
+### .#CompareReport
 export interface CompareReport {
   readonly from: string;
   readonly to: string;
@@ -301,13 +203,45 @@ export interface CompareReport {
   readonly ok: boolean;
 }
 
-### build/mirror.d.ts#MIRROR_STOP_AFTER
+### .#DEFAULT_CHUNK_BYTES
+export declare const DEFAULT_CHUNK_BYTES: number;
+
+### .#FOLDER_TEMP
+export declare const FOLDER_TEMP = ".tmp";
+
+### .#FileEntry
+export interface FileEntry extends StoredBytes {
+  readonly path: string;
+}
+
+### .#HostProcess
+export interface HostProcess {
+  readonly stdin: Writable | null;
+  readonly stdout: Readable | null;
+  readonly stderr: Readable | null;
+  on(event: "error", listener: (error: Error) => void): unknown;
+  on(event: "close", listener: (code: number | null, signal: string | null) => void): unknown;
+  kill(): unknown;
+}
+
+### .#MANIFEST_FORMAT
+export declare const MANIFEST_FORMAT = "backup-manifest/1";
+
+### .#MIRROR_STOP_AFTER
 export declare const MIRROR_STOP_AFTER = 10;
 
-### build/mirror.d.ts#MirrorCheck
+### .#Manifest
+export interface Manifest {
+  readonly format: typeof MANIFEST_FORMAT;
+  readonly at: string;
+  readonly label: string;
+  readonly files: readonly FileEntry[];
+}
+
+### .#MirrorCheck
 export type MirrorCheck = "all" | "copied" | "none";
 
-### build/mirror.d.ts#MirrorFailure
+### .#MirrorFailure
 export interface MirrorFailure {
   readonly key: string;
   readonly side: MirrorSide;
@@ -316,7 +250,7 @@ export interface MirrorFailure {
   readonly message: string;
 }
 
-### build/mirror.d.ts#MirrorOptions
+### .#MirrorOptions
 export interface MirrorOptions {
   readonly admit?: AdmitTarget;
   readonly select?: (key: string) => boolean;
@@ -327,7 +261,7 @@ export interface MirrorOptions {
   readonly signal?: AbortSignal;
 }
 
-### build/mirror.d.ts#MirrorProgress
+### .#MirrorProgress
 export interface MirrorProgress {
   readonly key: string;
   readonly result: "copied" | "failed";
@@ -336,7 +270,7 @@ export interface MirrorProgress {
   readonly copiedBytes: number;
 }
 
-### build/mirror.d.ts#MirrorReport
+### .#MirrorReport
 export interface MirrorReport {
   readonly from: string;
   readonly to: string;
@@ -352,19 +286,13 @@ export interface MirrorReport {
   readonly ok: boolean;
 }
 
-### build/mirror.d.ts#MirrorSide
+### .#MirrorSide
 export type MirrorSide = "from" | "to";
 
-### build/mirror.d.ts#MirrorStep
+### .#MirrorStep
 export type MirrorStep = "list" | "read" | "write";
 
-### build/mirror.d.ts#compareBytes
-export declare function compareBytes(from: ByteStore, to: ByteStore, options?: CompareOptions): Promise<CompareReport>;
-
-### build/mirror.d.ts#mirrorBytes
-export declare function mirrorBytes(from: ByteStore, to: ByteStore, options?: MirrorOptions): Promise<MirrorReport>;
-
-### build/retention.d.ts#PruneOptions
+### .#PruneOptions
 export interface PruneOptions {
   readonly label: string;
   readonly rules: RetentionRules;
@@ -372,7 +300,7 @@ export interface PruneOptions {
   readonly dryRun?: boolean | undefined;
 }
 
-### build/retention.d.ts#PruneResult
+### .#PruneResult
 export interface PruneResult {
   readonly kept: RetentionPlan["kept"];
   readonly removed: readonly string[];
@@ -380,13 +308,49 @@ export interface PruneResult {
   readonly unread: readonly string[];
 }
 
-### build/retention.d.ts#RETENTION_COUNTS
+### .#PutResult
+export interface PutResult extends StoredBytes {
+  readonly addedChunks: number;
+  readonly addedBytes: number;
+}
+
+### .#REF_PREFIX
+export declare const REF_PREFIX = "refs/";
+
+### .#RETENTION_COUNTS
 export declare const RETENTION_COUNTS: readonly ["last", "hourly", "daily", "weekly", "monthly", "yearly"];
 
-### build/retention.d.ts#RetentionCount
+### .#RefStore
+export interface RefStore {
+  get(name: string): Promise<Uint8Array | undefined>;
+  put(name: string, bytes: Uint8Array): Promise<void>;
+  delete(name: string): Promise<boolean>;
+  names(prefix: string): AsyncIterable<string>;
+}
+
+### .#ReplicateOptions
+export interface ReplicateOptions {
+  readonly label?: string;
+  readonly admit?: AdmitTarget;
+}
+
+### .#ReplicateResult
+export interface ReplicateResult {
+  readonly snapshots: readonly string[];
+  readonly chunks: number;
+  readonly bytes: number;
+}
+
+### .#RestoreOptions
+export interface RestoreOptions {
+  readonly folder: string;
+  readonly select?: (file: FileEntry) => boolean;
+}
+
+### .#RetentionCount
 export type RetentionCount = (typeof RETENTION_COUNTS)[number];
 
-### build/retention.d.ts#RetentionPlan
+### .#RetentionPlan
 export interface RetentionPlan {
   readonly kept: readonly {
     readonly name: string;
@@ -395,7 +359,7 @@ export interface RetentionPlan {
   readonly removed: readonly string[];
 }
 
-### build/retention.d.ts#RetentionRules
+### .#RetentionRules
 export interface RetentionRules {
   readonly zone: string;
   readonly last?: number | undefined;
@@ -406,32 +370,23 @@ export interface RetentionRules {
   readonly yearly?: number | undefined;
 }
 
-### build/retention.d.ts#RetentionSnapshot
+### .#RetentionSnapshot
 export interface RetentionSnapshot {
   readonly name: string;
   readonly at: string;
 }
 
-### build/retention.d.ts#pruneSnapshots
-export declare function pruneSnapshots(store: BlobStore, options: PruneOptions): Promise<PruneResult>;
-
-### build/retention.d.ts#retentionPlan
-export declare function retentionPlan(snapshots: readonly RetentionSnapshot[], rules: RetentionRules): RetentionPlan;
-
-### build/retention.d.ts#retentionProblems
-export declare function retentionProblems(rules: RetentionRules): string[];
-
-### build/s3.d.ts#S3Answer
+### .#S3Answer
 export interface S3Answer {
   readonly status: number;
   arrayBuffer(): Promise<ArrayBuffer>;
   text(): Promise<string>;
 }
 
-### build/s3.d.ts#S3Fetch
+### .#S3Fetch
 export type S3Fetch = (url: string, init: S3Request) => Promise<S3Answer>;
 
-### build/s3.d.ts#S3Options
+### .#S3Options
 export interface S3Options {
   readonly endpoint: string;
   readonly bucket: string;
@@ -443,47 +398,29 @@ export interface S3Options {
   readonly pageSize?: number;
 }
 
-### build/s3.d.ts#S3Request
+### .#S3Request
 export interface S3Request {
   readonly method: "GET" | "PUT" | "HEAD" | "DELETE";
   readonly headers: Record<string, string>;
   readonly body?: Uint8Array<ArrayBuffer>;
 }
 
-### build/s3.d.ts#parseListAnswer
-export declare function parseListAnswer(xml: string): {
-  readonly keys: string[];
-  readonly next: string | undefined;
-};
-
-### build/s3.d.ts#s3Bytes
-export declare function s3Bytes(options: S3Options): ByteStore;
-
-### build/seal.d.ts#SEAL_MAGIC
+### .#SEAL_MAGIC
 export declare const SEAL_MAGIC: Uint8Array;
 
-### build/seal.d.ts#SEAL_NONCE_BYTES
+### .#SEAL_NONCE_BYTES
 export declare const SEAL_NONCE_BYTES = 12;
 
-### build/seal.d.ts#SEAL_SECRET_BYTES
+### .#SEAL_SECRET_BYTES
 export declare const SEAL_SECRET_BYTES = 32;
 
-### build/seal.d.ts#SEAL_TAG_BYTES
+### .#SEAL_TAG_BYTES
 export declare const SEAL_TAG_BYTES = 16;
 
-### build/seal.d.ts#sealCodec
-export declare function sealCodec(secret: Uint8Array): Promise<BlobCodec>;
+### .#SNAPSHOT_PREFIX
+export declare const SNAPSHOT_PREFIX = "snapshots/";
 
-### build/snapshot-bytes.d.ts#snapshotBytes
-export declare function snapshotBytes(store: BlobStore, manifest: Manifest): ByteStore;
-
-### build/snapshot.d.ts#RestoreOptions
-export interface RestoreOptions {
-  readonly folder: string;
-  readonly select?: (file: FileEntry) => boolean;
-}
-
-### build/snapshot.d.ts#SnapshotOptions
+### .#SnapshotOptions
 export interface SnapshotOptions {
   readonly root: string;
   readonly label: string;
@@ -494,7 +431,7 @@ export interface SnapshotOptions {
   readonly admit?: AdmitTarget;
 }
 
-### build/snapshot.d.ts#SnapshotResult
+### .#SnapshotResult
 export interface SnapshotResult {
   readonly name: string;
   readonly manifest: Manifest;
@@ -503,29 +440,13 @@ export interface SnapshotResult {
   readonly addedBytes: number;
 }
 
-### build/snapshot.d.ts#restoreFiles
-export declare function restoreFiles(store: BlobStore, manifest: Manifest, options: RestoreOptions): Promise<number>;
-
-### build/snapshot.d.ts#snapshotFolder
-export declare function snapshotFolder(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult>;
-
-### build/ssh.d.ts#HostProcess
-export interface HostProcess {
-  readonly stdin: Writable | null;
-  readonly stdout: Readable | null;
-  readonly stderr: Readable | null;
-  on(event: "error", listener: (error: Error) => void): unknown;
-  on(event: "close", listener: (code: number | null, signal: string | null) => void): unknown;
-  kill(): unknown;
-}
-
-### build/ssh.d.ts#SshByteStore
+### .#SshByteStore
 export interface SshByteStore extends ByteStore {
   sha256(key: string): Promise<string | undefined>;
   close(): Promise<void>;
 }
 
-### build/ssh.d.ts#SshOptions
+### .#SshOptions
 export interface SshOptions {
   readonly host: string;
   readonly root: string;
@@ -540,57 +461,136 @@ export interface SshOptions {
   readonly random?: () => number;
 }
 
-### build/ssh.d.ts#StartProgram
+### .#StartProgram
 export type StartProgram = (command: string, args: readonly string[]) => HostProcess;
 
-### build/ssh.d.ts#sshBytes
-export declare function sshBytes(options: SshOptions): SshByteStore;
-
-### build/telemetry.d.ts#BACKUP_METRICS
-export declare const BACKUP_METRICS: {
-  readonly duration: string;
-  readonly bytes: string;
-  readonly retries: string;
-  readonly keys: string;
-};
-
-### build/telemetry.d.ts#BACKUP_SCOPE
-export declare const BACKUP_SCOPE = "@mark1russell7/backup";
-
-### build/verify.d.ts#ReplicateOptions
-export interface ReplicateOptions {
-  readonly label?: string;
-  readonly admit?: AdmitTarget;
+### .#StoredBytes
+export interface StoredBytes {
+  readonly id: string;
+  readonly size: number;
+  readonly chunks: readonly ChunkRef[];
 }
 
-### build/verify.d.ts#ReplicateResult
-export interface ReplicateResult {
-  readonly snapshots: readonly string[];
-  readonly chunks: number;
-  readonly bytes: number;
-}
-
-### build/verify.d.ts#VerifyOptions
+### .#VerifyOptions
 export interface VerifyOptions {
   readonly deep?: boolean;
 }
 
-### build/verify.d.ts#VerifyProblem
+### .#VerifyProblem
 export interface VerifyProblem {
   readonly path: string;
   readonly chunk: string;
   readonly state: "missing" | "bad";
 }
 
-### build/verify.d.ts#VerifyResult
+### .#VerifyResult
 export interface VerifyResult {
   readonly files: number;
   readonly chunks: number;
   readonly problems: readonly VerifyProblem[];
 }
 
-### build/verify.d.ts#replicate
+### .#assertBlobId
+export declare function assertBlobId(value: unknown): asserts value is string;
+
+### .#assertStoreKey
+export declare function assertStoreKey(value: unknown): asserts value is string;
+
+### .#blobIdOf
+export declare function blobIdOf(bytes: Uint8Array): string;
+
+### .#blobStore
+export declare function blobStore(bytes: ByteStore, codec?: BlobCodec): BlobStore;
+
+### .#chunkIds
+export declare function chunkIds(manifests: Iterable<Manifest>): Set<string>;
+
+### .#compareBytes
+export declare function compareBytes(from: ByteStore, to: ByteStore, options?: CompareOptions): Promise<CompareReport>;
+
+### .#fixedChunks
+export declare function fixedChunks(source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>, size: number): AsyncGenerator<Uint8Array>;
+
+### .#folderBytes
+export declare function folderBytes(root: string): ByteStore;
+
+### .#isBlobId
+export declare function isBlobId(value: unknown): value is string;
+
+### .#isEntryPath
+export declare function isEntryPath(value: unknown): value is string;
+
+### .#isSourceLabel
+export declare function isSourceLabel(value: unknown): value is string;
+
+### .#isStoreKey
+export declare function isStoreKey(value: unknown): value is string;
+
+### .#listSnapshots
+export declare function listSnapshots(store: BlobStore, label?: string): Promise<string[]>;
+
+### .#manifestBytes
+export declare function manifestBytes(manifest: Manifest): Uint8Array;
+
+### .#memoryBytes
+export declare function memoryBytes(label?: string): ByteStore;
+
+### .#mirrorBytes
+export declare function mirrorBytes(from: ByteStore, to: ByteStore, options?: MirrorOptions): Promise<MirrorReport>;
+
+### .#parseListAnswer
+export declare function parseListAnswer(xml: string): {
+  readonly keys: string[];
+  readonly next: string | undefined;
+};
+
+### .#parseManifest
+export declare function parseManifest(value: unknown): Manifest;
+
+### .#plainCodec
+export declare const plainCodec: BlobCodec;
+
+### .#pruneSnapshots
+export declare function pruneSnapshots(store: BlobStore, options: PruneOptions): Promise<PruneResult>;
+
+### .#putChunks
+export declare function putChunks(store: BlobStore, source: AsyncIterable<Uint8Array> | Iterable<Uint8Array>, chunkBytes?: number): Promise<PutResult>;
+
+### .#readChunks
+export declare function readChunks(store: BlobStore, record: StoredBytes): AsyncGenerator<Uint8Array>;
+
+### .#readManifest
+export declare function readManifest(store: BlobStore, name: string): Promise<Manifest>;
+
+### .#replicate
 export declare function replicate(from: BlobStore, to: BlobStore, options?: ReplicateOptions): Promise<ReplicateResult>;
 
-### build/verify.d.ts#verifyManifest
+### .#restoreFiles
+export declare function restoreFiles(store: BlobStore, manifest: Manifest, options: RestoreOptions): Promise<number>;
+
+### .#retentionPlan
+export declare function retentionPlan(snapshots: readonly RetentionSnapshot[], rules: RetentionRules): RetentionPlan;
+
+### .#retentionProblems
+export declare function retentionProblems(rules: RetentionRules): string[];
+
+### .#s3Bytes
+export declare function s3Bytes(options: S3Options): ByteStore;
+
+### .#sealCodec
+export declare function sealCodec(secret: Uint8Array): Promise<BlobCodec>;
+
+### .#snapshotBytes
+export declare function snapshotBytes(store: BlobStore, manifest: Manifest): ByteStore;
+
+### .#snapshotFolder
+export declare function snapshotFolder(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult>;
+
+### .#snapshotName
+export declare function snapshotName(label: string, at: string): string;
+
+### .#sshBytes
+export declare function sshBytes(options: SshOptions): SshByteStore;
+
+### .#verifyManifest
 export declare function verifyManifest(store: BlobStore, manifest: Manifest, options?: VerifyOptions): Promise<VerifyResult>;
