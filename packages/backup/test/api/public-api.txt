@@ -130,7 +130,8 @@ export declare class BackupError extends Error {
 }
 
 ### .#BackupErrorCode
-export type BackupErrorCode = "bad-key" | "bad-id" | "bad-hash" | "bad-seal" | "bad-manifest" | "missing" | "bad-secret" | "read-only" | "bad-rule" | "store" | "unreachable";
+export type BackupErrorCode =
+"bad-key" |   "bad-id" |   "bad-hash" |   "bad-seal" |   "bad-manifest" |   "missing" |   "bad-secret" |   "read-only" |   "bad-rule" |   "store" |   "unreachable";
 
 ### .#BlobCheck
 export type BlobCheck = "ok" | "missing" | "bad";
