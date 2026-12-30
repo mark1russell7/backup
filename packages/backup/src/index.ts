@@ -16,6 +16,8 @@ export {
   isEntryPath,
   isSourceLabel,
   listSnapshots,
+  LEFT_OUT_KINDS,
+  type LeftOutPath,
   type Manifest,
   MANIFEST_FORMAT,
   manifestBytes,

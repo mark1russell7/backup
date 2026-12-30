@@ -1,6 +1,8 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { assertSpansEnded, captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   BackupError,
@@ -264,6 +266,11 @@ describe("a snapshot of a folder", () => {
     await writeFile(join(root, "empty"), "");
     return root;
   };
+  /** Each path under a folder, from a directory read of the test. It follows no link. */
+  const pathsOf = async (folder: string, prefix = ""): Promise<string[]> => {
+    const lists = (await readdir(folder, { withFileTypes: true })).map(async (entry) => [prefix + entry.name, ...(entry.isDirectory() ? await pathsOf(join(folder, entry.name), `${prefix}${entry.name}/`) : [])]);
+    return (await Promise.all(lists)).flat();
+  };
 
   it("copies each file, checks the copy, and restores the same bytes", async () => {
     const root = await source();
@@ -287,6 +294,127 @@ describe("a snapshot of a folder", () => {
     expect(await readFile(join(out, "sub", "b.bin"))).toEqual(Buffer.alloc(25, 7));
     expect(await readFile(join(out, "empty"))).toEqual(Buffer.alloc(0));
     expect(await restoreFiles(store, first.manifest, { folder: join(dir, "one"), select: (f) => f.path === "a.txt" })).toBe(1);
+  });
+
+  it("copies each file of .git and node_modules, and names each path that it leaves out", async () => {
+    const root = await source();
+    for (const folder of [".git/refs/heads", "node_modules/p", "sub/.git", "sub/node_modules/q", "none/below"]) await mkdir(join(root, folder), { recursive: true });
+    for (const file of [".git/HEAD", "node_modules/p/i.js", "sub/.git/config", "sub/node_modules/q/i.js"]) await writeFile(join(root, file), file);
+    // A junction needs no special right on Windows
+    await symlink(join(root, "sub"), join(root, "node_modules", "link"), "junction");
+    const store = blobStore(folderBytes(join(dir, "store")));
+    const { name, manifest } = await snapshotFolder(store, { root, label: "site" });
+    expect(manifest.files.map((f) => f.path)).toEqual([".git/HEAD", "a.txt", "empty", "node_modules/p/i.js", "sub/.git/config", "sub/b.bin", "sub/node_modules/q/i.js"]);
+    expect(manifest.leftOut).toEqual([
+      { path: ".git/refs/heads", kind: "directory" },
+      { path: "node_modules/link", kind: "symlink" },
+      { path: "none/below", kind: "directory" },
+    ]);
+    // The record is in the store, and each path of the folder is in one of the two lists
+    expect((await readManifest(store, name)).leftOut).toEqual(manifest.leftOut);
+    const named = [...manifest.files, ...manifest.leftOut!].map((one) => one.path);
+    const all = await pathsOf(root);
+    expect(all).toHaveLength(19);
+    for (const path of all) {
+      expect([path, named.some((one) => one === path || one.startsWith(`${path}/`))]).toEqual([path, true]);
+    }
+  });
+
+  it("leaves out the files of ignore, and names a link also when the root is a link", async () => {
+    const root = await source();
+    await mkdir(join(root, "node_modules"));
+    await writeFile(join(root, "node_modules", "i.js"), "x");
+    await symlink(join(root, "sub"), join(root, "link"), "junction");
+    await symlink(root, join(dir, "root-link"), "junction");
+    const store = blobStore(folderBytes(join(dir, "store")));
+    const { manifest } = await snapshotFolder(store, { root: join(dir, "root-link"), label: "site", ignore: ["**/node_modules/**"] });
+    expect(manifest.files.map((f) => f.path)).toEqual(["a.txt", "empty", "sub/b.bin"]);
+    expect(manifest.leftOut).toEqual([{ path: "link", kind: "symlink" }]);
+  });
+
+  it("reads an absolute glob in the same way for the files and for the left-out paths, also with a root link", async () => {
+    const root = await source();
+    await mkdir(join(root, "skip"));
+    await symlink(join(root, "sub"), join(root, "skip", "link"), "junction");
+    await symlink(join(root, "sub"), join(root, "sub", "link"), "junction");
+    const linked = join(dir, "root-link");
+    await symlink(root, linked, "junction");
+    const store = blobStore(folderBytes(join(dir, "store")));
+    const { manifest } = await snapshotFolder(store, { root: linked, label: "site", include: [join(linked, "**/*")], ignore: [join(linked, "skip/**")] });
+    expect(manifest.files.map((f) => f.path)).toEqual(["a.txt", "empty", "sub/b.bin"]);
+    expect(manifest.leftOut).toEqual([{ path: "sub/link", kind: "symlink" }]);
+  });
+
+  it("names a folder with only ignored files, and leaves a path of a later moment out of the two lists", async () => {
+    const root = await source();
+    await mkdir(join(root, "logs"));
+    await writeFile(join(root, "logs", "x.log"), "x");
+    const bytes = folderBytes(join(dir, "store"));
+    let late = false;
+    const slow: ByteStore = {
+      ...bytes,
+      put: async (key, value) => {
+        if (!late) await symlink(join(root, "sub"), join(root, "late"), "junction");
+        late = true;
+        return bytes.put(key, value);
+      },
+    };
+    const { manifest } = await snapshotFolder(blobStore(slow), { root, label: "site", ignore: ["**/*.log"] });
+    expect(late).toBe(true);
+    expect(manifest.files.map((f) => f.path)).toEqual(["a.txt", "empty", "sub/b.bin"]);
+    expect(manifest.leftOut).toEqual([{ path: "logs", kind: "directory" }]);
+  });
+
+  it.skipIf(process.platform === "win32")("names a socket, and a link with a name that no file of a manifest can have", async () => {
+    const root = await source();
+    await symlink("a.txt", join(root, "a:b"));
+    const server = createServer();
+    await new Promise<void>((done) => server.listen(join(root, "s"), done));
+    try {
+      const { manifest } = await snapshotFolder(blobStore(folderBytes(join(dir, "store"))), { root, label: "site" });
+      expect(manifest.leftOut).toEqual([
+        { path: "a:b", kind: "symlink" },
+        { path: "s", kind: "other" },
+      ]);
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
+  });
+
+  it("gives a span with the count of the files and of the left-out paths", async () => {
+    const capture = captureTelemetry();
+    const unregister = capture.register();
+    try {
+      const root = await source();
+      await mkdir(join(root, "none"));
+      await snapshotFolder(blobStore(folderBytes(join(dir, "store"))), { root, label: "site" });
+      const span = (await capture.spans()).find((one) => one.name === "backup snapshot");
+      expect(span?.attributes).toMatchObject({ "backup.label": "site", "backup.files": 3, "backup.left_out": 1 });
+      assertSpansEnded(capture);
+    } finally {
+      unregister();
+      await capture.shutdown();
+    }
+  });
+
+  it("gives a manifest with no leftOut field for a folder of files, and refuses a bad list", async () => {
+    const store = blobStore(folderBytes(join(dir, "store")));
+    const { manifest } = await snapshotFolder(store, { root: await source(), label: "site" });
+    expect(Object.keys(manifest).sort()).toEqual(["at", "files", "format", "label"]);
+    expect(parseManifest({ ...manifest, leftOut: [{ path: "l", kind: "symlink" }] })).toMatchObject({ leftOut: [{ path: "l" }] });
+    for (const leftOut of [null, {}, [null], [{ kind: "symlink" }], [{ path: "", kind: "symlink" }], [{ path: "../l", kind: "symlink" }], [{ path: "/l", kind: "symlink" }], [{ path: "l", kind: "file" }], [{ path: "l", kind: "other" }, { path: "l", kind: "other" }], [{ path: "m", kind: "other" }, { path: "l", kind: "other" }]]) expect(() => parseManifest({ ...manifest, leftOut })).toThrow(BackupError);
+  });
+
+  it.skipIf(process.platform === "win32" || process.getuid?.() === 0)("stops at a folder that is not readable, and keeps no manifest", async () => {
+    const root = await source();
+    const store = blobStore(folderBytes(join(dir, "store")));
+    await chmod(join(root, "sub"), 0);
+    try {
+      await expect(snapshotFolder(store, { root, label: "site" })).rejects.toMatchObject({ code: "EACCES" });
+    } finally {
+      await chmod(join(root, "sub"), 0o700);
+    }
+    expect(await listSnapshots(store)).toEqual([]);
   });
 
   it("tells each chunk that is missing or bad, and restores no file from a bad chunk", async () => {

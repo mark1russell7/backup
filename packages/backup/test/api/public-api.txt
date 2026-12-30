@@ -25,6 +25,8 @@ DEFAULT_CHUNK_BYTES: .#DEFAULT_CHUNK_BYTES
 FOLDER_TEMP: .#FOLDER_TEMP
 type FileEntry: .#FileEntry
 type HostProcess: .#HostProcess
+LEFT_OUT_KINDS: .#LEFT_OUT_KINDS
+type LeftOutPath: .#LeftOutPath
 MANIFEST_FORMAT: .#MANIFEST_FORMAT
 MIRROR_STOP_AFTER: .#MIRROR_STOP_AFTER
 type Manifest: .#Manifest
@@ -225,6 +227,15 @@ export interface HostProcess {
   kill(): unknown;
 }
 
+### .#LEFT_OUT_KINDS
+export declare const LEFT_OUT_KINDS: readonly ["symlink", "directory", "other"];
+
+### .#LeftOutPath
+export interface LeftOutPath {
+  readonly path: string;
+  readonly kind: (typeof LEFT_OUT_KINDS)[number];
+}
+
 ### .#MANIFEST_FORMAT
 export declare const MANIFEST_FORMAT = "backup-manifest/1";
 
@@ -237,6 +248,7 @@ export interface Manifest {
   readonly at: string;
   readonly label: string;
   readonly files: readonly FileEntry[];
+  readonly leftOut?: readonly LeftOutPath[];
 }
 
 ### .#MirrorCheck

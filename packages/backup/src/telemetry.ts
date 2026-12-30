@@ -1,5 +1,6 @@
 /**
- * The telemetry of the replication: a span and a duration for each operation, the bytes, the new tries, and a log record for each failure.
+ * The telemetry of the snapshots and the replication.
+ * Each operation has a span and a duration, and each failure has a log record. The bytes and the new tries have a counter.
  * The host registers the providers. With no provider, each signal does nothing.
  * The metrics have the name of the operation and the type of the error only. A key goes to the span and the log record.
  */
