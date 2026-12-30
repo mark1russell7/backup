@@ -6,12 +6,13 @@
 import { createReadStream } from "node:fs";
 import { mkdir, open, realpath, rename, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { dirname, join, relative, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { findEntriesAsync, findFilesAsync, type FindOptions } from "@mark1russell7/files";
 import type { AdmitTarget, BlobStore } from "./blobs.ts";
 import { DEFAULT_CHUNK_BYTES, putChunks, readChunks } from "./chunks.ts";
 import { BackupError } from "./errors.ts";
-import { type FileEntry, isEntryPath, type LeftOutPath, type Manifest, MANIFEST_FORMAT, manifestBytes, snapshotName } from "./manifest.ts";
+import { type FileEntry, isEntryPath, isLeftOutPath, type LeftOutPath, type Manifest, MANIFEST_FORMAT, manifestBytes, snapshotName } from "./manifest.ts";
+import { observed } from "./telemetry.ts";
 
 /** The input of `snapshotFolder`. */
 export interface SnapshotOptions {
@@ -46,32 +47,57 @@ export interface SnapshotResult {
 /** This function compares two paths by their code units. */
 const byPath = (a: { readonly path: string }, b: { readonly path: string }): number => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 
-/** This function gives the paths of the walk that are not in `copied`: links, special files and folders with no path in the result. */
-async function leftOutPaths(find: FindOptions, copied: ReadonlySet<string>): Promise<LeftOutPath[]> {
+/** This function gives a glob relative to the root. An absolute glob then has the same meaning for the root and for the folder that a root link names. */
+function relativeGlob(root: string, glob: string): string {
+  return isAbsolute(glob) ? relative(resolve(root), glob).split(sep).join("/") : glob;
+}
+
+/** This function gives each path that the globs select and that is not a file: links, special files and folders. */
+async function otherPaths(find: FindOptions): Promise<LeftOutPath[]> {
   // This walk does not enter a root that is a link
   const root = await realpath(find.root);
-  const pathOf = (path: string): string => relative(root, path).split(sep).join("/");
-  const entries = (await findEntriesAsync({ ...find, root })).map((entry) => ({ path: pathOf(entry.path), kind: entry.kind }));
-  const parents = new Set(entries.map(({ path }) => path.slice(0, Math.max(0, path.lastIndexOf("/")))));
-  const leftOut: LeftOutPath[] = [];
-  for (const { path, kind } of entries) {
-    if (kind === "file" || path === "" || copied.has(path) || (kind === "directory" && parents.has(path))) continue;
-    leftOut.push({ path, kind });
+  const others: LeftOutPath[] = [];
+  for (const entry of await findEntriesAsync({ ...find, root })) {
+    const path = relative(root, entry.path).split(sep).join("/");
+    if (entry.kind === "file" || path === "") continue;
+    if (!isLeftOutPath(path)) throw new BackupError("bad-key", `the path ${entry.path} is not under the root of the snapshot`);
+    others.push({ path, kind: entry.kind });
   }
-  return leftOut.sort(byPath);
+  return others;
+}
+
+/** This function removes the paths that the snapshot holds: a link that a glob names, and each folder with a path below it. */
+function leftOutOf(others: readonly LeftOutPath[], files: readonly string[]): LeftOutPath[] {
+  const held = new Set(files);
+  for (const path of [...files, ...others.map((other) => other.path)]) {
+    for (let end = path.lastIndexOf("/"); end > 0; end = path.lastIndexOf("/", end - 1)) held.add(path.slice(0, end));
+  }
+  return others.filter(({ path }) => !held.has(path)).sort(byPath);
 }
 
 /**
  * This function copies the files of a folder into the store, and keeps the manifest last. The manifest names each link,
  * each special file and each empty folder that the snapshot left out. A folder that the system does not let the function
- * read rejects the promise, and the store then gets no manifest.
+ * read rejects the promise, and the store then gets no manifest. The two lists show the folder at the start of the call.
  */
-export async function snapshotFolder(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult> {
+export function snapshotFolder(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult> {
+  return observed({ operation: "snapshot", attributes: { "backup.label": options.label, "backup.to": store.label } }, async (span) => {
+    const result = await takeSnapshot(store, options);
+    const { files, leftOut = [] } = result.manifest;
+    span.setAttributes({ "backup.files": files.length, "backup.left_out": leftOut.length });
+    return result;
+  });
+}
+
+async function takeSnapshot(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult> {
   const at = (options.at ?? new Date()).toISOString();
   const name = snapshotName(options.label, at);
   const chunkBytes = options.chunkBytes ?? DEFAULT_CHUNK_BYTES;
   await options.admit?.(store.label);
-  const find: FindOptions = { root: options.root, include: [...(options.include ?? ["**/*"])], ignore: [...(options.ignore ?? [])], dot: true, skip: [] };
+  const globs = (list: readonly string[]): string[] => list.map((glob) => relativeGlob(options.root, glob));
+  const find: FindOptions = { root: options.root, include: globs(options.include ?? ["**/*"]), ignore: globs(options.ignore ?? []), dot: true, skip: [] };
+  // The two walks come before the first upload. The files come last: a file that is made between the walks is in the snapshot
+  const others = await otherPaths(find);
   const paths = await findFilesAsync(find);
   const files: FileEntry[] = [];
   let bytes = 0;
@@ -87,7 +113,7 @@ export async function snapshotFolder(store: BlobStore, options: SnapshotOptions)
     addedBytes += put.addedBytes;
   }
   files.sort(byPath);
-  const leftOut = await leftOutPaths(find, new Set(files.map((file) => file.path)));
+  const leftOut = leftOutOf(others, files.map((file) => file.path));
   const manifest: Manifest = { format: MANIFEST_FORMAT, at, label: options.label, files, ...(leftOut.length === 0 ? {} : { leftOut }) };
   await store.refs.put(name, manifestBytes(manifest));
   return { name, manifest, bytes, addedChunks, addedBytes };

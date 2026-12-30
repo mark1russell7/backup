@@ -108,10 +108,11 @@ const { ok, problems } = await compareBytes(media, replica, { select, plain: tru
 
 ## The telemetry
 
-The mirror, the hash check and the SSH store use the OpenTelemetry API. The program registers the providers. With no provider, each signal does nothing.
+The folder snapshot, the mirror, the hash check and the SSH store use the OpenTelemetry API. The program registers the providers. With no provider, each signal does nothing.
 
 | Signal | Name | What it tells |
 | --- | --- | --- |
+| Span | `backup snapshot` | One snapshot of a folder. The attributes `backup.files` and `backup.left_out` have the counts. |
 | Span | `backup mirror`, `backup mirror.copy`, `backup compare`, `backup ssh.put` and the other SSH operations | One operation. The attribute `backup.object` has the key. |
 | Histogram | `backup.operation.duration` | The seconds of an operation, with `error.type` for a fault. |
 | Counter | `backup.bytes`, `backup.keys`, `backup.retries` | The bytes that moved, the keys by result, and the new tries by type of error. |

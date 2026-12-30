@@ -59,6 +59,14 @@ export function isEntryPath(value: unknown): value is string {
   return value.split("/").every((name) => name.length > 0 && name !== "." && name !== ".." && !/[\\:\0]/.test(name));
 }
 
+/**
+ * This function tells if a value is a path under the root: names with `/` between them, and no `.` or `..`.
+ * A name can have `\` or `:`, because no restore makes the path.
+ */
+export function isLeftOutPath(value: unknown): value is string {
+  return typeof value === "string" && !value.includes("\0") && value.split("/").every((name) => name !== "" && name !== "." && name !== "..");
+}
+
 /** This function gives the name of the ref of the manifest of a snapshot: `snapshots/<label>/<time with no : or ->`. */
 export function snapshotName(label: string, at: string): string {
   if (!isSourceLabel(label)) throw new BackupError("bad-key", `${JSON.stringify(label)} is not a label of a source`);
@@ -68,9 +76,12 @@ export function snapshotName(label: string, at: string): string {
 
 const leftOutProblem = (value: unknown): string | undefined => {
   if (!Array.isArray(value)) return "has a leftOut that is not a list";
+  let last = "";
   for (const [i, one] of (value as unknown[]).entries()) {
     const o = one as Record<string, unknown> | null;
-    if (typeof o !== "object" || o === null || typeof o["path"] !== "string" || o["path"] === "") return `left-out path ${i} has no path`;
+    if (typeof o !== "object" || o === null || !isLeftOutPath(o["path"])) return `left-out path ${i} is not a path under the root`;
+    if (o["path"] <= last) return `left-out path ${i} is not in the order of the paths`;
+    last = o["path"];
     if (!(LEFT_OUT_KINDS as readonly unknown[]).includes(o["kind"])) return `left-out path ${i} has a bad kind`;
   }
   return undefined;
