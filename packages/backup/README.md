@@ -6,6 +6,9 @@ Content-addressed backups. The id of a blob is the SHA-256 of its bytes, so a co
 - A blob store keeps blobs and refs over a byte store. The plain codec keeps the bytes as they are. The sealed codec encrypts each blob and each ref with AES-256-GCM.
 - A file goes to a store as chunks of a fixed size. The id of the file is the SHA-256 of all its bytes.
 - A snapshot keeps the files of a folder, then its manifest. Thus each manifest in a store has all its chunks.
+- A snapshot takes each file, also in `.git` and `node_modules`. Give `ignore` the globs of the files that you do not want, for example `**/node_modules/**`.
+- A snapshot does not hold links, special files and empty folders. The list `leftOut` of the manifest names each one, and a restore does not make it.
+- A folder that is not readable stops the snapshot with the error of the system. The store then gets no manifest.
 - `snapshotBytes` opens a snapshot as a byte store that only reads, with no restore to a folder.
 - Retention rules are data. The prune keeps the newest snapshot of each of the last hours, days, weeks, months and years, and removes the others.
 - The verify check tells each chunk that is missing or bad. The replication copies the snapshots to a second store.

@@ -4,14 +4,14 @@
  */
 
 import { createReadStream } from "node:fs";
-import { mkdir, open, rename, rm } from "node:fs/promises";
+import { mkdir, open, realpath, rename, rm } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { dirname, join, relative, sep } from "node:path";
-import { findFilesAsync } from "@mark1russell7/files";
+import { findEntriesAsync, findFilesAsync, type FindOptions } from "@mark1russell7/files";
 import type { AdmitTarget, BlobStore } from "./blobs.ts";
 import { DEFAULT_CHUNK_BYTES, putChunks, readChunks } from "./chunks.ts";
 import { BackupError } from "./errors.ts";
-import { type FileEntry, isEntryPath, type Manifest, MANIFEST_FORMAT, manifestBytes, snapshotName } from "./manifest.ts";
+import { type FileEntry, isEntryPath, type LeftOutPath, type Manifest, MANIFEST_FORMAT, manifestBytes, snapshotName } from "./manifest.ts";
 
 /** The input of `snapshotFolder`. */
 export interface SnapshotOptions {
@@ -19,9 +19,9 @@ export interface SnapshotOptions {
   readonly root: string;
   /** The label of the source, for example `app-files`. */
   readonly label: string;
-  /** The globs of the files to copy, relative to the root. The default is each file. */
+  /** The globs of the files to copy, relative to the root. The default is each file, also in `.git` and `node_modules`. */
   readonly include?: readonly string[];
-  /** The globs of the files to leave out. */
+  /** The globs of the files to leave out. The manifest does not name these files. */
   readonly ignore?: readonly string[];
   /** The time of the snapshot. The default is the time of the call. */
   readonly at?: Date;
@@ -43,13 +43,36 @@ export interface SnapshotResult {
   readonly addedBytes: number;
 }
 
-/** This function copies the files of a folder into the store, and keeps the manifest last. */
+/** This function compares two paths by their code units. */
+const byPath = (a: { readonly path: string }, b: { readonly path: string }): number => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
+
+/** This function gives the paths of the walk that are not in `copied`: links, special files and folders with no path in the result. */
+async function leftOutPaths(find: FindOptions, copied: ReadonlySet<string>): Promise<LeftOutPath[]> {
+  // This walk does not enter a root that is a link
+  const root = await realpath(find.root);
+  const pathOf = (path: string): string => relative(root, path).split(sep).join("/");
+  const entries = (await findEntriesAsync({ ...find, root })).map((entry) => ({ path: pathOf(entry.path), kind: entry.kind }));
+  const parents = new Set(entries.map(({ path }) => path.slice(0, Math.max(0, path.lastIndexOf("/")))));
+  const leftOut: LeftOutPath[] = [];
+  for (const { path, kind } of entries) {
+    if (kind === "file" || path === "" || copied.has(path) || (kind === "directory" && parents.has(path))) continue;
+    leftOut.push({ path, kind });
+  }
+  return leftOut.sort(byPath);
+}
+
+/**
+ * This function copies the files of a folder into the store, and keeps the manifest last. The manifest names each link,
+ * each special file and each empty folder that the snapshot left out. A folder that the system does not let the function
+ * read rejects the promise, and the store then gets no manifest.
+ */
 export async function snapshotFolder(store: BlobStore, options: SnapshotOptions): Promise<SnapshotResult> {
   const at = (options.at ?? new Date()).toISOString();
   const name = snapshotName(options.label, at);
   const chunkBytes = options.chunkBytes ?? DEFAULT_CHUNK_BYTES;
   await options.admit?.(store.label);
-  const paths = await findFilesAsync({ root: options.root, include: [...(options.include ?? ["**/*"])], ignore: [...(options.ignore ?? [])], dot: true });
+  const find: FindOptions = { root: options.root, include: [...(options.include ?? ["**/*"])], ignore: [...(options.ignore ?? [])], dot: true, skip: [] };
+  const paths = await findFilesAsync(find);
   const files: FileEntry[] = [];
   let bytes = 0;
   let addedChunks = 0;
@@ -63,8 +86,9 @@ export async function snapshotFolder(store: BlobStore, options: SnapshotOptions)
     addedChunks += put.addedChunks;
     addedBytes += put.addedBytes;
   }
-  files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  const manifest: Manifest = { format: MANIFEST_FORMAT, at, label: options.label, files };
+  files.sort(byPath);
+  const leftOut = await leftOutPaths(find, new Set(files.map((file) => file.path)));
+  const manifest: Manifest = { format: MANIFEST_FORMAT, at, label: options.label, files, ...(leftOut.length === 0 ? {} : { leftOut }) };
   await store.refs.put(name, manifestBytes(manifest));
   return { name, manifest, bytes, addedChunks, addedBytes };
 }

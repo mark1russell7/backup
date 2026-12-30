@@ -21,6 +21,17 @@ export interface FileEntry extends StoredBytes {
   readonly path: string;
 }
 
+/** The kinds of path that a snapshot does not hold. The kind `directory` is an empty folder, or a folder with only ignored files. */
+export const LEFT_OUT_KINDS = ["symlink", "directory", "other"] as const;
+
+/** One path that a snapshot left out. A restore does not make it. */
+export interface LeftOutPath {
+  /** The path under the root of the source, with `/` between the names. */
+  readonly path: string;
+  /** The kind. The value `other` is a socket, a device or a FIFO. */
+  readonly kind: (typeof LEFT_OUT_KINDS)[number];
+}
+
 /** The manifest of one snapshot. */
 export interface Manifest {
   readonly format: typeof MANIFEST_FORMAT;
@@ -30,6 +41,8 @@ export interface Manifest {
   readonly label: string;
   /** The files, sorted by path. */
   readonly files: readonly FileEntry[];
+  /** The paths that the snapshot left out, sorted by path. A manifest with no such path does not have the field. */
+  readonly leftOut?: readonly LeftOutPath[];
 }
 
 const LABEL = /^[a-z0-9][a-z0-9._-]{0,79}$/;
@@ -53,6 +66,16 @@ export function snapshotName(label: string, at: string): string {
   return `${SNAPSHOT_PREFIX}${label}/${at.replace(/[-:]/g, "")}`;
 }
 
+const leftOutProblem = (value: unknown): string | undefined => {
+  if (!Array.isArray(value)) return "has a leftOut that is not a list";
+  for (const [i, one] of (value as unknown[]).entries()) {
+    const o = one as Record<string, unknown> | null;
+    if (typeof o !== "object" || o === null || typeof o["path"] !== "string" || o["path"] === "") return `left-out path ${i} has no path`;
+    if (!(LEFT_OUT_KINDS as readonly unknown[]).includes(o["kind"])) return `left-out path ${i} has a bad kind`;
+  }
+  return undefined;
+};
+
 const problemOf = (value: unknown): string | undefined => {
   if (typeof value !== "object" || value === null) return "is not an object";
   const m = value as Record<string, unknown>;
@@ -75,7 +98,7 @@ const problemOf = (value: unknown): string | undefined => {
     }
     if (sum !== f["size"]) return `the chunks of file ${i} do not add up to its size`;
   }
-  return undefined;
+  return m["leftOut"] === undefined ? undefined : leftOutProblem(m["leftOut"]);
 };
 
 /** This function gives the manifest in a value, or causes a `BackupError` with the code `bad-manifest`. */
