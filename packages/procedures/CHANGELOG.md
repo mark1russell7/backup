@@ -1,5 +1,12 @@
 # @procedures/backup
 
+## 0.0.2
+
+### Patch Changes
+
+- Updated dependencies [364d0f3]
+  - @mark1russell7/backup@0.2.0
+
 ## 0.0.1
 
 ### Patch Changes
