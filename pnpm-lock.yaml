@@ -217,7 +217,7 @@ importers:
         version: 0.2.0
       '@mark1russell7/text':
         specifier: ^0.2.0
-        version: 0.2.0
+        version: 0.2.1
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.32
@@ -1053,8 +1053,8 @@ packages:
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/text@0.2.0':
-    resolution: {integrity: sha512-RwATyhH9VchY4BdPh46isz+Zi7ebZwF89JcvKnZ+Cr4ie/FAPZSpfZu50ziHxtnLCzAxgNddit0CuYDPZs5TEQ==}
+  '@mark1russell7/text@0.2.1':
+    resolution: {integrity: sha512-ct6MZyZMu8jAWH3JRGx63sjQpZUOKxOOSA89kZKAuyslBkJfV1/PUQ9GwoLfd578hJTAVNXuIMpdli1kuIdGkg==}
     engines: {node: '>=22.12'}
 
   '@mozilla/readability@0.6.0':
@@ -2676,7 +2676,7 @@ snapshots:
 
   '@mark1russell7/cue@9.0.0':
     dependencies:
-      '@mark1russell7/text': 0.2.0
+      '@mark1russell7/text': 0.2.1
 
   '@mark1russell7/files@0.0.13': {}
 
@@ -2813,7 +2813,7 @@ snapshots:
 
   '@mark1russell7/text@0.0.6': {}
 
-  '@mark1russell7/text@0.2.0': {}
+  '@mark1russell7/text@0.2.1': {}
 
   '@mozilla/readability@0.6.0': {}
 
