@@ -5,7 +5,7 @@
  * - The start of the program is an input, for example `spawnProgram` of `@procedures/shell/command`. This package starts no program.
  * - A put is complete only after the host read the bytes again from its disk and got the same SHA-256. Then the bytes get their key.
  * - A cut of the connection does not lose an operation: the store connects again and starts the operation again. Each operation gives
- *   the same result two times. After the last try, the caller gets a `BackupError` with the code `unreachable`.
+ *   the same result two times. A put that starts again does not send bytes that the host already has under the key. After the last try, the caller gets a `BackupError` with the code `unreachable`.
  * - Each stream of the program has an error listener. Thus a write to a closed connection is a fault of one try, and not a crash.
  */
 
@@ -407,7 +407,14 @@ export function sshBytes(options: SshOptions): SshByteStore {
     async put(key, bytes) {
       assertStoreKey(key);
       const hash = blobIdOf(bytes);
+      // A cut can take only the answer of a complete put. Thus each later try asks for the hash first, and does not send finished bytes again.
+      let sent = false;
       await run("put", key, async (connection, span) => {
+        if (sent) {
+          const found = await connection.ask(`sum ${key}`);
+          if (isFound(found) && found.rest === hash) return moved("put", bytes.length, span);
+        }
+        sent = true;
         const { word, rest } = await connection.ask(`put ${bytes.length} ${hash} ${key}`, bytes);
         if (word === "bad") throw new TryFault(`the host has the SHA-256 ${rest} for the bytes, and not ${hash}`, { code: "bad-hash" });
         if (word !== "ok") throw strange(`${word} ${rest}`);
