@@ -407,15 +407,13 @@ export function sshBytes(options: SshOptions): SshByteStore {
     async put(key, bytes) {
       assertStoreKey(key);
       const hash = blobIdOf(bytes);
-      // A cut can take only the answer of a complete put. Thus each later try asks for the hash first, and does not send finished bytes again.
+      // A cut can take only the answer of a complete put. Thus each later try asks first if the host has the bytes, and does not send them again.
       let sent = false;
       await run("put", key, async (connection, span) => {
-        if (sent) {
-          const found = await connection.ask(`sum ${key}`);
-          if (isFound(found) && found.rest === hash) return moved("put", bytes.length, span);
-        }
+        const command = `${bytes.length} ${hash} ${key}`;
+        if (sent && isFound(await connection.ask(`same ${command}`))) return moved("put", bytes.length, span);
         sent = true;
-        const { word, rest } = await connection.ask(`put ${bytes.length} ${hash} ${key}`, bytes);
+        const { word, rest } = await connection.ask(`put ${command}`, bytes);
         if (word === "bad") throw new TryFault(`the host has the SHA-256 ${rest} for the bytes, and not ${hash}`, { code: "bad-hash" });
         if (word !== "ok") throw strange(`${word} ${rest}`);
         moved("put", bytes.length, span);

@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Writable } from "node:stream";
@@ -262,6 +262,63 @@ describe("the faults of the network", () => {
   it.each(sweepPoints(30, 2, "ssh cut down"))("copies each key after a cut of the answers of the host at byte %i", (byte) => drill("cut", "down", byte));
   // The host has the bytes, and the cut is inside its `ok`. Each `ok` has 3 bytes with its line end.
   it.each([0, 4].map((put) => ANSWERS_START + put * 3 + 1))("does not send a finished blob again when the cut takes the answer of its put, at byte %i", (byte) => drill("cut", "down", byte));
+});
+
+describe("a second try of a put", () => {
+  const KEY = "refs/head";
+  const bytes = pattern(60_000);
+
+  it("waits for the program of the first connection when it still works on the bytes, and does not send them again", async () => {
+    // A disk that is slow: the host has each byte, and the cut comes before the bytes get their key.
+    const bin = join(home, "bin");
+    await mkdir(bin);
+    await writeFile(join(bin, "sync"), "#!/bin/sh\n: >>\"$(dirname \"$0\")/started\"\nsleep 1\n");
+    await chmod(join(bin, "sync"), 0o755);
+    const host = await tcpHost(home, bin);
+    open.push(host);
+    const watched = watchPuts(host.startOn(host.port), join(home, "store"));
+    let starts = 0;
+    const store = storeOf({
+      start: (command, args) => {
+        const client = watched.start(command, args);
+        starts += 1;
+        if (starts === 1) {
+          const timer = setInterval(() => {
+            if (!existsSync(join(bin, "started"))) return;
+            clearInterval(timer);
+            expect(existsSync(join(home, "store", KEY))).toBe(false);
+            client.kill();
+          }, 5);
+        }
+        return client;
+      },
+    });
+    await store.put(KEY, bytes);
+    expect(starts).toBe(2);
+    expect(watched.sent).toEqual([{ key: KEY, finished: false }]);
+    expect(await store.sha256(KEY)).toBe(blobIdOf(bytes));
+  });
+
+  it.each([
+    ["has other bytes", 0o600],
+    ["does not open", 0o000],
+  ])("sends the bytes again over a key that %s, also with an old part of a process that lives", async (_name, mode) => {
+    await mkdir(join(home, "store", "refs"), { recursive: true });
+    await mkdir(join(home, "store", ".tmp"));
+    await writeFile(join(home, "store", KEY), "old bytes");
+    await chmod(join(home, "store", KEY), mode);
+    await writeFile(join(home, "store", ".tmp", `${blobIdOf(bytes)}.${process.pid}.part`), "a part");
+    const host = await tcpHost(home);
+    open.push(host);
+    const proxy = await startFaultProxy({ target: { port: host.port }, plan: faultPlanOf([{ connection: 0, direction: "up", at: { byte: 30_000 }, kind: "cut" }]), protocol: "tcp" });
+    open.push(proxy);
+    const watched = watchPuts(host.startOn(proxy.port), join(home, "other"));
+    const store = storeOf({ start: watched.start, tries: 2 });
+    await store.put(KEY, bytes);
+    expect(proxy.records).toHaveLength(1);
+    expect(watched.sent).toHaveLength(2);
+    expect(await store.sha256(KEY)).toBe(blobIdOf(bytes));
+  });
 });
 
 describe("replicate to an SSH host", () => {

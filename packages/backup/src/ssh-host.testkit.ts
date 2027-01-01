@@ -32,8 +32,9 @@ export function localHost(home: string, env: Record<string, string> = {}): { rea
 /**
  * This function makes a TCP server that starts the command of its first line, and a client that connects to a port.
  * The server starts only a command that a client of this function gave to it. It closes a connection with each other text.
+ * The folder `bin` has programs that the host finds before the programs of the system.
  */
-export async function tcpHost(home: string): Promise<{ readonly port: number; startOn(port: number): StartProgram; close(): Promise<void> }> {
+export async function tcpHost(home: string, bin?: string): Promise<{ readonly port: number; startOn(port: number): StartProgram; close(): Promise<void> }> {
   const children = new Set<ChildProcess>();
   const sockets = new Set<Socket>();
   const commands = new Map<string, string>();
@@ -47,7 +48,7 @@ export async function tcpHost(home: string): Promise<{ readonly port: number; st
       socket.off("data", read);
       const command = commands.get(head.toString("utf8", 0, at));
       if (command === undefined) return void socket.destroy();
-      const child = spawn("sh", ["-c", command], { cwd: home, stdio: ["pipe", "pipe", "ignore"] });
+      const child = spawn("sh", ["-c", command], { cwd: home, stdio: ["pipe", "pipe", "ignore"], env: { PATH: [...(bin === undefined ? [] : [bin]), globalThis.process.env["PATH"]].join(":") } });
       children.add(child);
       child.on("close", () => children.delete(child));
       child.stdin.on("error", () => {});
