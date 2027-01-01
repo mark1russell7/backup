@@ -4,6 +4,9 @@
  *
  * - `read` of a shell takes one byte at a time from a pipe, and `head -c` takes no more than its count. Thus the two can share the input.
  * - A put goes to a file in `.tmp/`. The host reads the file again for its SHA-256, and only the right hash gets the name of the key.
+ * - The name of the file in `.tmp/` has the hash and the process of the put. After a cut, the program of the old connection can still
+ *   work on the bytes. `same` waits for it, at most `SAME_WAIT_S` seconds, and then tells if the key has the bytes. It waits only for a process
+ *   that lives, and only while the file grows or is complete. It does not give `fail`, because the put can replace a file that does not open.
  * - A file with a line end in its name is not a key, so the list leaves it out.
  * - After the answer `fail`, the program stops, because it does not know which bytes of a put it still gets.
  * - The text has no single quote, because the store puts it between single quotes.
@@ -11,6 +14,9 @@
 
 /** The first line of the program. The store skips each line before it, for example the text of a login file. */
 export const HOST_READY = "backup-host/1";
+
+/** The most seconds that `same` waits for the program of an earlier connection. It is less than the idle time of the store. */
+const SAME_WAIT_S = 30;
 
 const SCRIPT = `
 r=$1; c=; t=
@@ -27,18 +33,32 @@ enter() {
   [ ! -e "$r" ] || fail "the folder of the store does not open"
   return 1
 }
-for x in head sha256sum find sed tr wc; do command -v "$x" >/dev/null || fail "the host has no program $x"; done
+for x in head sha256sum find sed sleep tr wc; do command -v "$x" >/dev/null || fail "the host has no program $x"; done
 if enter; then find ./.tmp -name "*.part" -mtime +0 -exec rm -f {} + 2>/dev/null; fi
 echo ${HOST_READY}
 while read -r v a b k; do
   case $v in
   put)
     enter || { m=$(mkdir -p -- "$r" 2>&1) || fail "$m"; enter; } || fail "the folder of the store does not open"
-    p=./$k; t=./.tmp/$$.part
+    p=./$k; t=./.tmp/$b.$$.part
     m=$( { mkdir -p ./.tmp "\${p%/*}" && head -c "$a" >"$t" && { sync "$t" 2>/dev/null || sync; }; } 2>&1 ) || { rm -f "$t"; fail "$m"; }
     [ ! -d "$p" ] || { rm -f "$t"; fail "$k is a folder"; }
     h=$(sha256sum <"$t"); h=\${h%% *}
     if [ "$h" = "$b" ]; then m=$(mv -f "$t" "$p" 2>&1) || { rm -f "$t"; fail "$m"; }; echo ok; else rm -f "$t"; echo "bad $h"; fi ;;
+  same)
+    o=; i=0
+    while enter && [ "$i" -lt ${SAME_WAIT_S} ]; do
+      n=
+      for f in ./.tmp/"$b".*.part; do
+        q=\${f%.part}; q=\${q##*.}
+        if [ -f "$f" ] && kill -0 "$q" 2>/dev/null; then n=$( { wc -c <"$f"; } 2>/dev/null ); fi
+      done
+      [ -n "$n" ] || break
+      [ "$((n))" -eq "$a" ] || [ "$n" != "$o" ] || break
+      o=$n; i=$((i + 1)); sleep 1
+    done
+    h=; if enter && [ -f "./$k" ]; then h=$( { sha256sum <"./$k"; } 2>/dev/null ); fi
+    if [ "\${h%% *}" = "$b" ]; then echo ok; else echo none; fi ;;
   get)
     if enter && [ -f "./$a" ]; then
       n=$(wc -c <"./$a") || fail "$a does not open"

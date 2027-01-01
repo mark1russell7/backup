@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough, Writable } from "node:stream";
@@ -9,7 +10,23 @@ import { startFaultProxy } from "@mark1russell7/rigor-proxy";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import fc from "fast-check";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BackupError, blobIdOf, type ByteStore, mirrorBytes, memoryBytes, sshBytes, type SshOptions } from "./index.ts";
+import {
+  BackupError,
+  blobIdOf,
+  blobStore,
+  type ByteStore,
+  listSnapshots,
+  memoryBytes,
+  mirrorBytes,
+  readManifest,
+  replicate,
+  sealCodec,
+  snapshotFolder,
+  sshBytes,
+  type SshOptions,
+  type StartProgram,
+  verifyManifest,
+} from "./index.ts";
 import { HOST_READY } from "./ssh-script.ts";
 import { localHost, tcpHost } from "./ssh-host.testkit.ts";
 
@@ -35,6 +52,34 @@ const storeOf = (options: Omit<SshOptions, "host" | "root"> & { root?: string })
   open.push(store);
   return store;
 };
+
+/** One put that a client sent: its key, and if the host already had the same bytes under the key at that moment. */
+interface Sent {
+  readonly key: string;
+  readonly finished: boolean;
+}
+/** This function records each put command that the store writes to its client. `folder` is the folder of the store on the host. */
+const watchPuts = (start: StartProgram, folder: string): { readonly start: StartProgram; readonly sent: Sent[] } => {
+  const sent: Sent[] = [];
+  return {
+    sent,
+    start: (command, args) => {
+      const client = start(command, args);
+      const stdin = client.stdin;
+      if (stdin === null) throw new Error("the client has no input");
+      const write = stdin.write.bind(stdin) as (...given: unknown[]) => boolean;
+      stdin.write = ((...given: unknown[]) => {
+        const [, hash = "", key = ""] = /^put \d+ ([0-9a-f]{64}) (\S+)\n$/.exec(Buffer.from(given[0] as Uint8Array).toString("latin1")) ?? [];
+        const path = join(folder, key);
+        if (key !== "") sent.push({ key, finished: existsSync(path) && blobIdOf(readFileSync(path)) === hash });
+        return write(...given);
+      }) as typeof stdin.write;
+      return client;
+    },
+  };
+};
+/** The bytes that the host answers before the first operation that is not a list: its first line, and the `ok` of an empty list. */
+const ANSWERS_START = `${HOST_READY}\nok\n`.length;
 
 describe("the program on the host", () => {
   it("keeps binary bytes, also an empty value and one that looks like commands, and gives their SHA-256", async () => {
@@ -202,13 +247,130 @@ describe("the faults of the network", () => {
     const plan = faultPlanOf([{ connection: 0, direction, at: { byte }, kind }]);
     const proxy = await startFaultProxy({ target: { port: host.port }, plan, protocol: "tcp" });
     open.push(proxy);
-    const store = storeOf({ start: host.startOn(proxy.port), root: `store-${kind}-${direction}-${byte}` });
+    const root = `store-${kind}-${direction}-${byte}`;
+    const watched = watchPuts(host.startOn(proxy.port), join(home, root));
+    const store = storeOf({ start: watched.start, root });
     const report = await mirrorBytes(from, store);
     expect(proxy.records, `${kind} ${direction} at ${byte}`).toHaveLength(1);
     expect(report).toMatchObject({ ok: true, keys: 5, copied: 5, failures: [], check: { ok: true, same: 5 } });
+    expect(new Set(watched.sent.map(({ key }) => key))).toEqual(new Set(keys));
+    expect(watched.sent.filter(({ finished }) => finished)).toEqual([]);
   };
 
   it.each(sweepPoints(LENGTH, 4, "ssh cut up"))("copies each key after a cut of the stream to the host at byte %i", (byte) => drill("cut", "up", byte));
   it.each(sweepPoints(LENGTH, 2, "ssh reset up"))("copies each key after a reset of the stream to the host at byte %i", (byte) => drill("reset", "up", byte));
   it.each(sweepPoints(30, 2, "ssh cut down"))("copies each key after a cut of the answers of the host at byte %i", (byte) => drill("cut", "down", byte));
+  // The host has the bytes, and the cut is inside its `ok`. Each `ok` has 3 bytes with its line end.
+  it.each([0, 4].map((put) => ANSWERS_START + put * 3 + 1))("does not send a finished blob again when the cut takes the answer of its put, at byte %i", (byte) => drill("cut", "down", byte));
+});
+
+describe("a second try of a put", () => {
+  const KEY = "refs/head";
+  const bytes = pattern(60_000);
+
+  it("waits for the program of the first connection when it still works on the bytes, and does not send them again", async () => {
+    // A disk that is slow: the host has each byte, and the cut comes before the bytes get their key.
+    const bin = join(home, "bin");
+    await mkdir(bin);
+    await writeFile(join(bin, "sync"), "#!/bin/sh\n: >>\"$(dirname \"$0\")/started\"\nsleep 1\n");
+    await chmod(join(bin, "sync"), 0o755);
+    const host = await tcpHost(home, bin);
+    open.push(host);
+    const watched = watchPuts(host.startOn(host.port), join(home, "store"));
+    let starts = 0;
+    const store = storeOf({
+      start: (command, args) => {
+        const client = watched.start(command, args);
+        starts += 1;
+        if (starts === 1) {
+          const timer = setInterval(() => {
+            if (!existsSync(join(bin, "started"))) return;
+            clearInterval(timer);
+            expect(existsSync(join(home, "store", KEY))).toBe(false);
+            client.kill();
+          }, 5);
+        }
+        return client;
+      },
+    });
+    await store.put(KEY, bytes);
+    expect(starts).toBe(2);
+    expect(watched.sent).toEqual([{ key: KEY, finished: false }]);
+    expect(await store.sha256(KEY)).toBe(blobIdOf(bytes));
+  });
+
+  it.each([
+    ["has other bytes", 0o600],
+    ["does not open", 0o000],
+  ])("sends the bytes again over a key that %s, also with an old part of a process that lives", async (_name, mode) => {
+    await mkdir(join(home, "store", "refs"), { recursive: true });
+    await mkdir(join(home, "store", ".tmp"));
+    await writeFile(join(home, "store", KEY), "old bytes");
+    await chmod(join(home, "store", KEY), mode);
+    await writeFile(join(home, "store", ".tmp", `${blobIdOf(bytes)}.${process.pid}.part`), "a part");
+    const host = await tcpHost(home);
+    open.push(host);
+    const proxy = await startFaultProxy({ target: { port: host.port }, plan: faultPlanOf([{ connection: 0, direction: "up", at: { byte: 30_000 }, kind: "cut" }]), protocol: "tcp" });
+    open.push(proxy);
+    const watched = watchPuts(host.startOn(proxy.port), join(home, "other"));
+    const store = storeOf({ start: watched.start, tries: 2 });
+    await store.put(KEY, bytes);
+    expect(proxy.records).toHaveLength(1);
+    expect(watched.sent).toHaveLength(2);
+    expect(await store.sha256(KEY)).toBe(blobIdOf(bytes));
+  });
+});
+
+describe("replicate to an SSH host", () => {
+  const CHUNKS = 3;
+  /** The answers for one chunk: two times `none` for the questions of `replicate` and of the blob store, then the `ok` of the put. */
+  const answersOf = (chunk: number): number => ANSWERS_START + chunk * "none\nnone\nok\n".length;
+  const OK_AT = "none\nnone\n".length + 1;
+  /** A cut inside the `ok` of each chunk, and inside the `ok` of the manifest. */
+  const OK_CUTS = [...Array.from({ length: CHUNKS }, (_, i) => answersOf(i) + OK_AT), answersOf(CHUNKS) + 1];
+
+  /** This function makes a sealed store with one snapshot of three chunks, and a sealed store on an SSH host behind a proxy with one cut. */
+  const sealedPair = async (direction: "up" | "down", byte: number, tries: number) => {
+    await mkdir(join(home, "data"));
+    await writeFile(join(home, "data", "file"), pattern(CHUNKS * 20_000, 3));
+    const codec = await sealCodec(new Uint8Array(32).fill(7));
+    const first = blobStore(memoryBytes("laptop"), codec);
+    const { name, manifest } = await snapshotFolder(first, { root: join(home, "data"), label: "data", chunkBytes: 20_000 });
+    const host = await tcpHost(home);
+    open.push(host);
+    const proxy = await startFaultProxy({ target: { port: host.port }, plan: faultPlanOf([{ connection: 0, direction, at: { byte }, kind: "cut" }]), protocol: "tcp" });
+    open.push(proxy);
+    const watched = watchPuts(host.startOn(proxy.port), join(home, "copy"));
+    const second = blobStore(storeOf({ start: watched.start, root: "copy", tries }), codec);
+    return { first, second, name, manifest, proxy, sent: watched.sent };
+  };
+
+  it.each(OK_CUTS)("sends each blob one time when a cut takes the answer of its put, at byte %i", async (byte) => {
+    const { first, second, name, proxy, sent } = await sealedPair("down", byte, 6);
+    expect(await replicate(first, second)).toMatchObject({ snapshots: [name], chunks: CHUNKS, bytes: CHUNKS * 20_000 });
+    expect(proxy.records).toHaveLength(1);
+    expect(sent.map(({ finished }) => finished)).toEqual([false, false, false, false]);
+    expect(new Set(sent.map(({ key }) => key)).size).toBe(CHUNKS + 1);
+  });
+
+  it.each(sweepPoints(60_000, 3, "ssh replicate cut up"))("completes the copy after a cut of the bytes at byte %i, and the two sides have each hash", async (byte) => {
+    const { first, second, name, manifest, proxy, sent } = await sealedPair("up", byte, 6);
+    expect((await replicate(first, second)).snapshots).toEqual([name]);
+    expect(proxy.records).toHaveLength(1);
+    expect(sent.filter(({ finished }) => finished)).toEqual([]);
+    expect(await readManifest(second, name)).toEqual(manifest);
+    for (const side of [first, second]) expect(await verifyManifest(side, manifest)).toEqual({ files: 1, chunks: CHUNKS, problems: [] });
+    const chunk = manifest.files[0]?.chunks[1]?.id ?? "";
+    await writeFile(join(home, "copy", await second.keyOf(chunk)), "damaged");
+    expect((await verifyManifest(second, manifest)).problems).toEqual([{ path: "file", chunk, state: "bad" }]);
+  });
+
+  it("gives one error for a cut with no more tries, and a new start sends no finished blob again", async () => {
+    const { first, second, name, sent } = await sealedPair("down", OK_CUTS[1] ?? 0, 1);
+    await expect(replicate(first, second)).rejects.toMatchObject({ code: "unreachable", message: expect.stringContaining("ssh.put blobs/") });
+    expect(await listSnapshots(second)).toEqual([]);
+    expect(sent).toHaveLength(2);
+    expect(await replicate(first, second)).toMatchObject({ snapshots: [name], chunks: 1 });
+    expect(sent.map(({ finished }) => finished)).toEqual([false, false, false, false]);
+  });
 });

@@ -89,8 +89,8 @@ try {
 - **The host.** `sshBytes` starts the SSH client of the system one time. The host needs a POSIX shell, `sha256sum`, `head` and `find`, and no installed package.
 - **The keys.** The SSH client finds its own keys and its own config. The package does not read them, and the client asks no question.
 - **A put.** The host reads the bytes again from its disk. The bytes get their name only when their SHA-256 is right.
-- **A cut.** The store connects again and starts the operation again, 6 times by default. Then the error has the code `unreachable`.
-- **A new start.** A mirror copies only what the target does not have. Thus the next run continues after a stop.
+- **A cut.** The store connects again and starts the operation again, 6 times by default. Then the error has the code `unreachable`. It does not send a blob again that the host already finished.
+- **A new start.** `mirrorBytes` and `replicate` copy only what the target does not have. Thus the next run continues after a stop.
 - **The order.** The blobs go first and the manifests go last. When a blob fails, the refs and the manifests wait, and `held` has their names.
 - **The report.** `mirrorBytes` always gives its report, also after a fault. `failures` has the key, the side, the step and the reason of each fault.
 - **The hash check.** At the end, the mirror compares the SHA-256 of each key on the two sides. The SSH host calculates its own hashes.
