@@ -198,8 +198,8 @@ importers:
         specifier: ^0.4.0
         version: 0.4.3(@swc/core@1.16.32)(dependency-cruiser@18.9.1)
       '@mark1russell7/code-shape':
-        specifier: ^0.0.5
-        version: 0.0.5
+        specifier: ^0.1.0
+        version: 0.1.0
       '@mark1russell7/conventions':
         specifier: ^0.74.9
         version: 0.74.9(@opentelemetry/context-async-hooks@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.2.0(@opentelemetry/api@1.10.0))(@opentelemetry/semantic-conventions@1.45.0)(zod@4.6.7)
@@ -733,8 +733,8 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/code-shape@0.0.5':
-    resolution: {integrity: sha512-f8J2nxx3089kDoDhfM/pbm+f/XV/sHnKerEENqZkLURGT1Ji16NhbPgr76wcMTZzDJcqrbcTmmqEDOe64J6JBg==}
+  '@mark1russell7/code-shape@0.1.0':
+    resolution: {integrity: sha512-qxjS8B3VVCNiGenjcZCLZ8U3E2SzD7qOSFZq0IfHTrMEhWl2DgxYZYhaev7AvdJUXHwcRdsUW4w4yGkkvv+edQ==}
     engines: {node: '>=22'}
 
   '@mark1russell7/coeval@0.38.3':
@@ -2581,7 +2581,7 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/code-shape@0.0.5': {}
+  '@mark1russell7/code-shape@0.1.0': {}
 
   '@mark1russell7/coeval@0.38.3(zod@4.6.7)':
     dependencies:
